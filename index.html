@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="tr" class="light">
 <head>
@@ -8,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>ÜniNot — Üniversite Ders Notu Uygulaması</title>
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -213,7 +213,7 @@
     <!-- ==================== TAM EKRAN NOT DÜZENLEYİCİ (NOTE EDITOR OVERLAY) ==================== -->
     <div id="note-editor-overlay" class="fixed inset-0 z-40 hidden justify-center bg-slate-900/40 backdrop-blur-xs">
       <div class="w-full max-w-[480px] h-full bg-[#F8FAFC] dark:bg-[#0F172A] flex flex-col shadow-2xl view-transition">
-        
+
         <!-- Editör Üst Bar -->
         <div class="px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <button onclick="closeNoteEditor()" class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2 py-1.5 rounded-lg text-sm font-medium">
@@ -239,7 +239,7 @@
 
         <!-- Editör İçerik Formu -->
         <div class="flex-1 overflow-y-auto p-5 space-y-4">
-          
+
           <!-- Ders ve Hafta Seçimi -->
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -624,30 +624,17 @@
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadDataFromStorage();
-      injectPWAManifest();
+      registerServiceWorker();
       renderAll();
       lucide.createIcons();
     });
 
-    // Dinamik PWA Manifest (Google Play TWA / Ana Ekrana Ekleme Desteği)
-    function injectPWAManifest() {
-      const manifest = {
-        name: "ÜniNot - Üniversite Ders Notu Uygulaması",
-        short_name: "ÜniNot",
-        description: "Üniversite öğrencileri için sade, fotoğraf ve ses kayıtlı ders notu uygulaması.",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#F8FAFC",
-        theme_color: "#4F46E5",
-        orientation: "portrait"
-      };
-      const stringManifest = JSON.stringify(manifest);
-      const blob = new Blob([stringManifest], { type: 'application/json' });
-      const manifestURL = URL.createObjectURL(blob);
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = manifestURL;
-      document.head.appendChild(link);
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker kaydı başarısız:', err);
+        });
+      }
     }
 
     // -------------------- VERİ YÖNETİMİ (LOCALSTORAGE) --------------------
@@ -1598,4 +1585,3 @@
   </script>
 </body>
 </html>
-```
