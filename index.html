@@ -3,38 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0f19" />
   <title>ÜniNot — Akademik Not & Çalışma Merkezi</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-2: #1c2742;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
+      --border: #26334d;
       --primary: #6366f1;
-      --primary-hover: #4f46e5;
       --accent: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     [data-theme="light"] {
-      --bg: #f1f5f9;
+      --bg: #f4f6fb;
       --surface: #ffffff;
-      --surface-2: #e2e8f0;
+      --surface-2: #e6ecf5;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
       --primary: #4f46e5;
-      --primary-hover: #4338ca;
       --accent: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -47,14 +43,18 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 86px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
-    .container {
+    .hidden {
+      display: none !important;
+    }
+
+    /* ANA EKRAN */
+    .main-shell {
       max-width: 780px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 16px 16px 96px;
     }
 
     header {
@@ -69,7 +69,6 @@
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
 
     .brand p {
@@ -84,13 +83,9 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-2);
     }
 
     .search-box {
@@ -146,7 +141,10 @@
       border-radius: var(--radius);
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow);
+    }
+
+    .note-card-clickable {
+      cursor: pointer;
     }
 
     .note-top {
@@ -184,17 +182,9 @@
       color: #818cf8;
     }
 
-    [data-theme="light"] .badge.tag {
-      color: #4338ca;
-    }
-
     .badge.done {
       background: rgba(34, 197, 94, 0.18);
       color: #4ade80;
-    }
-
-    [data-theme="light"] .badge.done {
-      color: #15803d;
     }
 
     .badge.todo {
@@ -202,26 +192,27 @@
       color: #fbbf24;
     }
 
-    [data-theme="light"] .badge.todo {
-      color: #b45309;
-    }
-
     .note-body {
       white-space: pre-wrap;
-      color: var(--text);
       font-size: 0.94rem;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .note-image {
+    .note-media-img {
       width: 100%;
-      max-height: 360px;
+      max-height: 280px;
       object-fit: contain;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: block;
+    }
+
+    audio.note-audio {
+      width: 100%;
+      height: 38px;
+      margin-bottom: 10px;
     }
 
     .note-actions {
@@ -241,13 +232,6 @@
       cursor: pointer;
       background: var(--surface-2);
       color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn:hover {
-      opacity: 0.92;
     }
 
     .btn-primary {
@@ -260,61 +244,16 @@
       color: #f87171;
     }
 
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
     input, select, textarea {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-family: inherit;
       outline: none;
-    }
-
-    .editor-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .tool-chip {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tool-chip:hover {
-      border-color: var(--primary);
-    }
-
-    textarea#noteContent {
-      min-height: 230px;
-      resize: vertical;
-      line-height: 1.55;
-      font-size: 0.98rem;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
     }
 
     .row-2 {
@@ -323,22 +262,16 @@
       gap: 10px;
     }
 
-    .preview-box {
-      position: relative;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: var(--bg);
+    .form-group {
+      margin-bottom: 12px;
     }
 
-    .preview-box img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      border-radius: 8px;
+    label {
       display: block;
-      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
 
     .ad-box {
@@ -355,18 +288,18 @@
     .fab {
       position: fixed;
       right: 18px;
-      bottom: 78px;
-      width: 54px;
-      height: 54px;
+      bottom: 76px;
+      width: 56px;
+      height: 56px;
       border-radius: 18px;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 700;
-      box-shadow: var(--shadow);
       cursor: pointer;
       z-index: 20;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
     .bottom-nav {
@@ -377,7 +310,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       z-index: 30;
     }
 
@@ -385,20 +318,14 @@
       background: none;
       border: none;
       color: var(--muted);
-      padding: 10px 4px;
-      font-size: 0.75rem;
+      padding: 11px 4px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     .nav-btn.active {
       color: var(--primary);
-    }
-
-    .empty {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
     }
 
     .result-box {
@@ -409,10 +336,112 @@
       font-size: 0.9rem;
     }
 
+    /* AYRI TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI */
+    .editor-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .editor-title-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.12rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      margin: 0;
+    }
+
+    .editor-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .editor-meta-strip select {
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+    }
+
+    .fullpage-textarea {
+      width: 100%;
+      min-height: 56vh;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      padding: 0;
+      resize: none;
+      outline: none;
+    }
+
+    .media-draft-card {
+      margin-top: 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .editor-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+
+    .tool-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tool-btn.recording {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 144px;
+      bottom: 84px;
       transform: translateX(-50%);
       background: #111827;
       color: #fff;
@@ -420,7 +449,7 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 600;
-      z-index: 50;
+      z-index: 200;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -429,14 +458,10 @@
     .toast.show {
       opacity: 1;
     }
-
-    .hidden {
-      display: none;
-    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="main-shell" id="mainShell">
     <header>
       <div class="brand">
         <h1>ÜniNot</h1>
@@ -450,72 +475,12 @@
       <input class="search-box" id="searchInput" type="search" placeholder="Not başlığı, ders veya içerik ara..." />
       <div class="chips" id="courseChips"></div>
       <div id="notesList"></div>
-      <div class="ad-box" id="nonIntrusiveAd">
-        Reklam Alanı (Not yazma sırasında kapalıdır — AdMob/Web entegrasyonu için hazır)
+      <div class="ad-box">
+        Reklam Alanı (Not yazma ekranında kapalıdır — AdMob/Web entegrasyonu için hazır)
       </div>
     </section>
 
-    <!-- SEKME 2: NOT EKLE / DÜZENLE -->
-    <section id="tab-editor" class="hidden">
-      <div class="card">
-        <h2 id="editorHeading" style="margin-top:0;font-size:1.15rem;">Yeni Ders Notu</h2>
-        <form id="noteForm">
-          <input type="hidden" id="editId" />
-          <div class="form-group">
-            <label for="noteTitle">Başlık</label>
-            <input id="noteTitle" type="text" placeholder="Örn: 1. Hafta Ders Özeti" required />
-          </div>
-          <div class="row-2">
-            <div class="form-group">
-              <label for="noteCourse">Ders</label>
-              <select id="noteCourse"></select>
-            </div>
-            <div class="form-group">
-              <label for="noteTag">Etiket</label>
-              <select id="noteTag">
-                <option value="Vize">Vize</option>
-                <option value="Final">Final</option>
-                <option value="Kritik">Kritik</option>
-                <option value="Genel">Genel</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="noteStatus">Çalışma Durumu</label>
-            <select id="noteStatus">
-              <option value="todo">Tekrar Gerekli</option>
-              <option value="done">Çalışıldı</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="noteContent">Not İçeriği</label>
-            <div class="editor-toolbar">
-              <button class="tool-chip" type="button" data-insert="## ">Başlık</button>
-              <button class="tool-chip" type="button" data-wrap="**">Kalın</button>
-              <button class="tool-chip" type="button" data-insert="- ">Madde</button>
-              <button class="tool-chip" type="button" data-insert="⚠️ Önemli: ">Önemli</button>
-            </div>
-            <textarea id="noteContent" placeholder="Ders notlarını, önemli başlıkları veya maddeleri buraya rahatça yaz..." required></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="noteImageInput">Not Görseli Ekle (İsteğe Bağlı)</label>
-            <input id="noteImageInput" type="file" accept="image/*" />
-            <div id="imagePreviewBox" class="preview-box hidden">
-              <img id="imagePreviewImg" alt="Not görseli önizleme" />
-              <button class="btn btn-danger" type="button" id="removeImageBtn">Görseli Kaldır</button>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" type="submit">Kaydet</button>
-            <button class="btn" type="button" id="cancelEditBtn">Notlara Dön</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- SEKME 3: DERSLER & HEDEF NOT -->
+    <!-- SEKME 2: DERSLER & HEDEF -->
     <section id="tab-tools" class="hidden">
       <div class="card">
         <h2 style="margin-top:0;font-size:1.05rem;">Derslerim</h2>
@@ -547,12 +512,12 @@
       </div>
     </section>
 
-    <!-- SEKME 4: YEDEKLEME -->
+    <!-- SEKME 3: YEDEK -->
     <section id="tab-backup" class="hidden">
       <div class="card">
         <h2 style="margin-top:0;font-size:1.05rem;">Yedek Al ve Geri Yükle</h2>
         <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
-          Notlarını ve derslerini JSON dosyası olarak indirip veri kaybına karşı saklayabilir veya başka cihazda geri yükleyebilirsin.
+          Notlarını ve derslerini JSON dosyası olarak indirip saklayabilir veya geri yükleyebilirsin.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button class="btn btn-primary" type="button" id="exportBtn">Yedek İndir (.json)</button>
@@ -566,32 +531,82 @@
     </section>
   </div>
 
-  <button class="fab" id="fabAdd" type="button" title="Yeni Not">+</button>
+  <button class="fab" id="fabNewNote" type="button" title="Yeni Not">+</button>
 
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" id="bottomNav">
     <button class="nav-btn active" data-tab="notes" type="button">Notlarım</button>
-    <button class="nav-btn" data-tab="editor" type="button">Not Yaz</button>
     <button class="nav-btn" data-tab="tools" type="button">Ders & Hedef</button>
     <button class="nav-btn" data-tab="backup" type="button">Yedek</button>
   </nav>
 
+  <!-- AYRI TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI -->
+  <div class="editor-screen hidden" id="editorScreen">
+    <div class="editor-topbar">
+      <button class="icon-btn" id="backFromEditorBtn" type="button">← Geri</button>
+      <input class="editor-title-input" id="editorTitle" type="text" placeholder="Başlık" />
+      <button class="btn btn-primary" id="saveNoteBtn" type="button">Kaydet</button>
+    </div>
+
+    <div class="editor-meta-strip">
+      <select id="editorCourse" title="Ders"></select>
+      <select id="editorTag" title="Etiket">
+        <option value="Vize">Vize</option>
+        <option value="Final">Final</option>
+        <option value="Kritik">Kritik</option>
+        <option value="Genel">Genel</option>
+      </select>
+      <select id="editorStatus" title="Çalışma Durumu">
+        <option value="todo">Tekrar Gerekli</option>
+        <option value="done">Çalışıldı</option>
+      </select>
+    </div>
+
+    <div class="editor-scroll">
+      <textarea class="fullpage-textarea" id="editorBody" placeholder="Notunu yazmaya başla..."></textarea>
+
+      <div class="media-draft-card hidden" id="draftImageCard">
+        <img id="draftImagePreview" class="note-media-img" alt="Eklenen görsel" />
+        <button class="btn btn-danger" type="button" id="deleteDraftImageBtn">Görseli Sil</button>
+      </div>
+
+      <div class="media-draft-card hidden" id="draftAudioCard">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Eklenen Ses Kaydı</div>
+        <audio id="draftAudioPreview" class="note-audio" controls></audio>
+        <button class="btn btn-danger" type="button" id="deleteDraftAudioBtn">Ses Kaydını Sil</button>
+      </div>
+    </div>
+
+    <div class="editor-bottom-bar">
+      <button class="tool-btn" type="button" data-insert="☐ ">Kutucuk</button>
+      <button class="tool-btn" type="button" data-insert="• ">Madde</button>
+      <button class="tool-btn" type="button" data-insert="# ">Başlık</button>
+      <label class="tool-btn" style="margin:0;">
+        Görsel
+        <input id="editorImageInput" type="file" accept="image/*" class="hidden" />
+      </label>
+      <button class="tool-btn" type="button" id="recordAudioBtn">Ses Kaydı</button>
+    </div>
+  </div>
+
+  <input type="hidden" id="editingNoteId" />
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "uninot_v2_genel_3";
-    const THEME_KEY = "uninot_v2_theme";
+    const STORAGE_KEY = "uninot_v3_fullpage";
+    const THEME_KEY = "uninot_v3_theme";
 
     const defaultData = {
       courses: ["Dersler", "Sınav Hazırlık"],
       notes: [
         {
           id: "sample-1",
-          title: "ÜniNot'a Hoş Geldin — Hızlı Kullanım Rehberi",
+          title: "ÜniNot'a Hoş Geldin",
           course: "Dersler",
           tag: "Genel",
           status: "todo",
-          content: "- Sağ alttaki + butonuyla saniyeler içinde yeni ders notu ekleyebilirsin.\n- Not yazma ekranında üstteki hızlı butonlarla başlık/madde ekleyebilir ve notuna görsel ekleyebilirsin.\n- Ders butonlarıyla filtreleme yapabilir, üstteki arama kutusundan notların içinde kelime arayabilirsin.\n- Kopyala ve PDF / Yazdır butonlarıyla notlarını kolayca paylaşabilir veya kaydedebilirsin.",
+          content: "☐ Sağ alttaki + butonuyla tam ekran not sayfasını açabilirsin.\n• Notlara görsel ve ses kaydı ekleyebilirsin.\n• Kayıtlı nota dokunarak düzenleme ekranında açabilirsin.",
           image: "",
+          audio: "",
           updatedAt: new Date().toLocaleDateString("tr-TR")
         }
       ]
@@ -599,7 +614,11 @@
 
     let state = loadState();
     let activeCourse = "Tümü";
-    let currentDraftImage = "";
+    let draftImage = "";
+    let draftAudio = "";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
 
     function loadState() {
       try {
@@ -620,7 +639,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateBackupStats();
       } catch {
-        showToast("Depolama dolu — büyük görselleri azalt");
+        showToast("Depolama alanı doldu");
       }
     }
 
@@ -632,33 +651,226 @@
       window._toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function switchTab(tabName) {
-      ["notes", "editor", "tools", "backup"].forEach((t) => {
+      ["notes", "tools", "backup"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
       });
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
-      document.getElementById("fabAdd").classList.toggle("hidden", tabName === "editor");
       if (tabName === "tools") renderCourses();
       if (tabName === "backup") updateBackupStats();
     }
 
-    function setDraftImage(dataUrl) {
-      currentDraftImage = dataUrl || "";
-      const box = document.getElementById("imagePreviewBox");
-      const img = document.getElementById("imagePreviewImg");
-      if (currentDraftImage) {
-        img.src = currentDraftImage;
-        box.classList.remove("hidden");
+    function renderCourseSelect(selectedCourse) {
+      const sel = document.getElementById("editorCourse");
+      sel.innerHTML = "";
+      const list = state.courses.length ? state.courses : ["Dersler"];
+      list.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        if (c === selectedCourse) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById("courseChips");
+      wrap.innerHTML = "";
+      ["Tümü", ...state.courses].forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeCourse === c ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          activeCourse = c;
+          renderChips();
+          renderNotes();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderNotes() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("notesList");
+
+      const filtered = state.notes.filter((n) => {
+        const courseOk = activeCourse === "Tümü" || n.course === activeCourse;
+        const textOk =
+          !q ||
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          n.course.toLowerCase().includes(q) ||
+          (n.tag || "").toLowerCase().includes(q);
+        return courseOk && textOk;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Henüz not yok. Sağ alttaki <b>+</b> butonuyla yeni not yazabilirsin.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((n) => {
+          const statusText = n.status === "done" ? "Çalışıldı" : "Tekrar Gerekli";
+          const statusCls = n.status === "done" ? "done" : "todo";
+          const imgHtml = n.image ? `<img class="note-media-img" src="${n.image}" alt="${escapeHtml(n.title)}" />` : "";
+          const audioHtml = n.audio ? `<audio class="note-audio" controls src="${n.audio}"></audio>` : "";
+
+          return `
+            <article class="card">
+              <div class="note-card-clickable" onclick="openEditor('${n.id}')">
+                <div class="note-top">
+                  <h3 class="note-title">${escapeHtml(n.title)}</h3>
+                  <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(n.updatedAt || "")}</span>
+                </div>
+                <div class="badges">
+                  <span class="badge">${escapeHtml(n.course)}</span>
+                  <span class="badge tag">${escapeHtml(n.tag || "Genel")}</span>
+                  <span class="badge ${statusCls}">${statusText}</span>
+                </div>
+                <div class="note-body">${escapeHtml(n.content)}</div>
+              </div>
+              ${imgHtml}
+              ${audioHtml}
+              <div class="note-actions">
+                <button class="btn" type="button" onclick="openEditor('${n.id}')">Düzenle</button>
+                <button class="btn" type="button" onclick="copyNote('${n.id}')">Kopyala</button>
+                <button class="btn btn-danger" type="button" onclick="deleteNote('${n.id}')">Sil</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function syncDraftMediaUI() {
+      const imgCard = document.getElementById("draftImageCard");
+      const imgEl = document.getElementById("draftImagePreview");
+      if (draftImage) {
+        imgEl.src = draftImage;
+        imgCard.classList.remove("hidden");
       } else {
-        img.src = "";
-        box.classList.add("hidden");
-        document.getElementById("noteImageInput").value = "";
+        imgEl.src = "";
+        imgCard.classList.add("hidden");
+      }
+
+      const audioCard = document.getElementById("draftAudioCard");
+      const audioEl = document.getElementById("draftAudioPreview");
+      if (draftAudio) {
+        audioEl.src = draftAudio;
+        audioCard.classList.remove("hidden");
+      } else {
+        audioEl.src = "";
+        audioCard.classList.add("hidden");
       }
     }
 
-    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+    window.openEditor = function (noteId) {
+      stopActiveRecordingIfAny();
+      const screen = document.getElementById("editorScreen");
+      if (noteId) {
+        const note = state.notes.find((x) => x.id === noteId);
+        if (!note) return;
+        document.getElementById("editingNoteId").value = note.id;
+        document.getElementById("editorTitle").value = note.title;
+        document.getElementById("editorBody").value = note.content;
+        document.getElementById("editorTag").value = note.tag || "Genel";
+        document.getElementById("editorStatus").value = note.status || "todo";
+        renderCourseSelect(note.course);
+        draftImage = note.image || "";
+        draftAudio = note.audio || "";
+      } else {
+        document.getElementById("editingNoteId").value = "";
+        document.getElementById("editorTitle").value = "";
+        document.getElementById("editorBody").value = "";
+        document.getElementById("editorTag").value = "Genel";
+        document.getElementById("editorStatus").value = "todo";
+        renderCourseSelect(activeCourse !== "Tümü" ? activeCourse : (state.courses[0] || "Dersler"));
+        draftImage = "";
+        draftAudio = "";
+      }
+      syncDraftMediaUI();
+      screen.classList.remove("hidden");
+      document.getElementById("editorBody").focus();
+    };
+
+    function closeEditor() {
+      stopActiveRecordingIfAny();
+      document.getElementById("editorScreen").classList.add("hidden");
+    }
+
+    document.getElementById("backFromEditorBtn").onclick = closeEditor;
+    document.getElementById("fabNewNote").onclick = () => openEditor("");
+
+    document.getElementById("saveNoteBtn").onclick = () => {
+      stopActiveRecordingIfAny();
+      const editId = document.getElementById("editingNoteId").value;
+      const rawTitle = document.getElementById("editorTitle").value.trim();
+      const content = document.getElementById("editorBody").value.trim();
+      const course = document.getElementById("editorCourse").value || "Dersler";
+      const tag = document.getElementById("editorTag").value;
+      const status = document.getElementById("editorStatus").value;
+
+      if (!content && !draftImage && !draftAudio) {
+        showToast("Boş not kaydedilmez");
+        return;
+      }
+
+      const title = rawTitle || (content ? content.split("\n")[0].slice(0, 42) : "Sesli / Görselli Not");
+      const item = {
+        id: editId || "note-" + Date.now(),
+        title,
+        course,
+        tag,
+        status,
+        content,
+        image: draftImage || "",
+        audio: draftAudio || "",
+        updatedAt: new Date().toLocaleDateString("tr-TR")
+      };
+
+      if (editId) {
+        state.notes = state.notes.map((n) => (n.id === editId ? item : n));
+        showToast("Not güncellendi");
+      } else {
+        state.notes.unshift(item);
+        showToast("Not kaydedildi");
+      }
+
+      if (!state.courses.includes(course)) {
+        state.courses.push(course);
+        renderChips();
+      }
+
+      saveState();
+      renderNotes();
+      closeEditor();
+    };
+
+    document.querySelectorAll(".tool-btn[data-insert]").forEach((btn) => {
+      btn.onclick = () => {
+        const ta = document.getElementById("editorBody");
+        const ins = btn.dataset.insert;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = start + ins.length;
+      };
+    });
+
+    function compressImage(file, maxW = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -666,16 +878,15 @@
           img.onload = () => {
             let w = img.width;
             let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
             }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
           };
           img.onerror = reject;
           img.src = String(reader.result);
@@ -685,190 +896,89 @@
       });
     }
 
-    document.getElementById("noteImageInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+    document.getElementById("editorImageInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
       try {
-        const compressed = await compressImageFile(file);
-        setDraftImage(compressed);
+        draftImage = await compressImage(f);
+        syncDraftMediaUI();
         showToast("Görsel eklendi");
       } catch {
-        showToast("Görsel yüklenemedi");
+        showToast("Görsel eklenemedi");
       }
+      e.target.value = "";
     });
 
-    document.getElementById("removeImageBtn").addEventListener("click", () => {
-      setDraftImage("");
+    document.getElementById("deleteDraftImageBtn").onclick = () => {
+      draftImage = "";
+      syncDraftMediaUI();
       showToast("Görsel kaldırıldı");
-    });
+    };
 
-    document.querySelectorAll(".tool-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const ta = document.getElementById("noteContent");
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        const selected = ta.value.slice(start, end);
+    document.getElementById("deleteDraftAudioBtn").onclick = () => {
+      draftAudio = "";
+      syncDraftMediaUI();
+      showToast("Ses kaydı kaldırıldı");
+    };
 
-        if (btn.dataset.insert) {
-          const prefix = btn.dataset.insert;
-          ta.value = ta.value.slice(0, start) + prefix + selected + ta.value.slice(end);
-          ta.focus();
-          ta.selectionStart = ta.selectionEnd = start + prefix.length + selected.length;
-        } else if (btn.dataset.wrap) {
-          const wrap = btn.dataset.wrap;
-          ta.value = ta.value.slice(0, start) + wrap + (selected || "metin") + wrap + ta.value.slice(end);
-          ta.focus();
+    function stopActiveRecordingIfAny() {
+      if (mediaRecorder && isRecording) {
+        try {
+          mediaRecorder.stop();
+        } catch {}
+      }
+      isRecording = false;
+      const btn = document.getElementById("recordAudioBtn");
+      btn.classList.remove("recording");
+      btn.textContent = "Ses Kaydı";
+    }
+
+    document.getElementById("recordAudioBtn").onclick = async () => {
+      const btn = document.getElementById("recordAudioBtn");
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Bu cihazda ses kaydı desteklenmiyor");
+          return;
         }
-      });
-    });
-
-    function renderCourseOptions(selectedCourse) {
-      const select = document.getElementById("noteCourse");
-      select.innerHTML = "";
-      if (!state.courses.length) {
-        const opt = document.createElement("option");
-        opt.value = "Dersler";
-        opt.textContent = "Dersler";
-        select.appendChild(opt);
-        return;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((tr) => tr.stop());
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = () => {
+              draftAudio = String(reader.result || "");
+              syncDraftMediaUI();
+              showToast("Ses kaydı eklendi");
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.classList.add("recording");
+          btn.textContent = "Durdur";
+          showToast("Kayıt başladı...");
+        } catch {
+          showToast("Mikrofon izni verilmedi");
+        }
+      } else {
+        stopActiveRecordingIfAny();
       }
-      state.courses.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        if (c === selectedCourse) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function renderChips() {
-      const container = document.getElementById("courseChips");
-      const list = ["Tümü", ...state.courses];
-      container.innerHTML = "";
-      list.forEach((course) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (activeCourse === course ? " active" : "");
-        btn.textContent = course;
-        btn.onclick = () => {
-          activeCourse = course;
-          renderChips();
-          renderNotes();
-        };
-        container.appendChild(btn);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderNotes() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const listEl = document.getElementById("notesList");
-
-      const filtered = state.notes.filter((n) => {
-        const courseMatch = activeCourse === "Tümü" || n.course === activeCourse;
-        const textMatch =
-          !q ||
-          n.title.toLowerCase().includes(q) ||
-          n.content.toLowerCase().includes(q) ||
-          n.course.toLowerCase().includes(q) ||
-          n.tag.toLowerCase().includes(q);
-        return courseMatch && textMatch;
-      });
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">Henüz eşleşen not yok. Sağ alttaki <b>+</b> butonuyla yeni not ekleyebilirsin.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered
-        .map((n) => {
-          const statusLabel = n.status === "done" ? "Çalışıldı" : "Tekrar Gerekli";
-          const statusClass = n.status === "done" ? "done" : "todo";
-          const imageHtml = n.image ? `<img class="note-image" src="${n.image}" alt="${escapeHtml(n.title)}" />` : "";
-          return `
-            <article class="card">
-              <div class="note-top">
-                <h3 class="note-title">${escapeHtml(n.title)}</h3>
-                <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(n.updatedAt || "")}</span>
-              </div>
-              <div class="badges">
-                <span class="badge">${escapeHtml(n.course)}</span>
-                <span class="badge tag">${escapeHtml(n.tag)}</span>
-                <span class="badge ${statusClass}">${statusLabel}</span>
-              </div>
-              ${imageHtml}
-              <div class="note-body">${escapeHtml(n.content)}</div>
-              <div class="note-actions">
-                <button class="btn" type="button" onclick="editNote('${n.id}')">Düzenle</button>
-                <button class="btn" type="button" onclick="copyNote('${n.id}')">Kopyala</button>
-                <button class="btn" type="button" onclick="printNote('${n.id}')">PDF / Yazdır</button>
-                <button class="btn btn-danger" type="button" onclick="deleteNote('${n.id}')">Sil</button>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    function openNewNoteEditor() {
-      document.getElementById("editorHeading").textContent = "Yeni Ders Notu";
-      document.getElementById("editId").value = "";
-      document.getElementById("noteTitle").value = "";
-      document.getElementById("noteContent").value = "";
-      document.getElementById("noteTag").value = "Vize";
-      document.getElementById("noteStatus").value = "todo";
-      setDraftImage("");
-      renderCourseOptions(activeCourse !== "Tümü" ? activeCourse : (state.courses[0] || "Dersler"));
-      switchTab("editor");
-    }
-
-    window.editNote = function (id) {
-      const note = state.notes.find((x) => x.id === id);
-      if (!note) return;
-      document.getElementById("editorHeading").textContent = "Notu Düzenle";
-      document.getElementById("editId").value = note.id;
-      document.getElementById("noteTitle").value = note.title;
-      document.getElementById("noteContent").value = note.content;
-      document.getElementById("noteTag").value = note.tag || "Vize";
-      document.getElementById("noteStatus").value = note.status || "todo";
-      setDraftImage(note.image || "");
-      renderCourseOptions(note.course);
-      switchTab("editor");
     };
 
     window.copyNote = function (id) {
       const note = state.notes.find((x) => x.id === id);
       if (!note) return;
-      const text = `${note.title} (${note.course})\n\n${note.content}`;
-      navigator.clipboard?.writeText(text).then(
-        () => showToast("Not panoya kopyalandı"),
-        () => showToast("Kopyalama desteklenmiyor")
+      const txt = `${note.title}\n\n${note.content}`;
+      navigator.clipboard?.writeText(txt).then(
+        () => showToast("Kopyalandı"),
+        () => showToast("Kopyalama başarısız")
       );
-    };
-
-    window.printNote = function (id) {
-      const note = state.notes.find((x) => x.id === id);
-      if (!note) return;
-      const win = window.open("", "_blank");
-      if (!win) {
-        showToast("Açılır pencere engellendi");
-        return;
-      }
-      const imgTag = note.image ? `<img src="${note.image}" style="max-width:100%;max-height:360px;margin:12px 0;" />` : "";
-      win.document.write(`
-        <html><head><title>${escapeHtml(note.title)}</title>
-        <style>body{font-family:sans-serif;padding:24px;line-height:1.5;}pre{white-space:pre-wrap;font-family:inherit;}</style>
-        </head><body><h2>${escapeHtml(note.title)}</h2><p><b>Ders:</b> ${escapeHtml(note.course)} | <b>Etiket:</b> ${escapeHtml(note.tag)}</p><hr>${imgTag}<pre>${escapeHtml(note.content)}</pre></body></html>
-      `);
-      win.document.close();
-      win.print();
     };
 
     window.deleteNote = function (id) {
@@ -878,40 +988,10 @@
       showToast("Not silindi");
     };
 
-    document.getElementById("noteForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const payload = {
-        id: editId || "note-" + Date.now(),
-        title: document.getElementById("noteTitle").value.trim(),
-        course: document.getElementById("noteCourse").value,
-        tag: document.getElementById("noteTag").value,
-        status: document.getElementById("noteStatus").value,
-        content: document.getElementById("noteContent").value.trim(),
-        image: currentDraftImage || "",
-        updatedAt: new Date().toLocaleDateString("tr-TR")
-      };
-
-      if (!payload.title || !payload.content) return;
-
-      if (editId) {
-        state.notes = state.notes.map((n) => (n.id === editId ? payload : n));
-        showToast("Not güncellendi");
-      } else {
-        state.notes.unshift(payload);
-        showToast("Yeni not eklendi");
-      }
-
-      setDraftImage("");
-      saveState();
-      renderNotes();
-      switchTab("notes");
-    });
-
     function renderCourses() {
       const el = document.getElementById("coursesList");
       if (!state.courses.length) {
-        el.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Henüz ders eklenmemiş. Yukarıdan yeni ders ekleyebilirsin.</div>`;
+        el.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Henüz ders yok.</div>`;
         return;
       }
       el.innerHTML = state.courses
@@ -939,44 +1019,40 @@
       const input = document.getElementById("courseInput");
       const name = input.value.trim();
       if (!name) return;
-      if (state.courses.includes(name)) {
-        showToast("Bu ders zaten ekli");
-        return;
+      if (!state.courses.includes(name)) {
+        state.courses.push(name);
+        saveState();
+        renderChips();
+        renderCourses();
+        showToast("Ders eklendi");
       }
-      state.courses.push(name);
       input.value = "";
-      saveState();
-      renderChips();
-      renderCourses();
-      showToast("Ders eklendi");
     });
 
-    document.getElementById("calcFinalBtn").addEventListener("click", () => {
+    document.getElementById("calcFinalBtn").onclick = () => {
       const mid = parseFloat(document.getElementById("midtermScore").value);
       const midW = parseFloat(document.getElementById("midtermWeight").value);
       const target = parseFloat(document.getElementById("targetAverage").value);
       const resEl = document.getElementById("finalResult");
 
       if (isNaN(mid) || isNaN(midW) || isNaN(target) || midW <= 0 || midW >= 100) {
-        resEl.textContent = "Lütfen geçerli vize, etki (%) ve hedef ortalama değerleri gir.";
+        resEl.textContent = "Geçerli vize, etki (%) ve hedef ortalama gir.";
         resEl.classList.remove("hidden");
         return;
       }
-
       const finalW = 100 - midW;
       const needed = ((target - mid * (midW / 100)) / (finalW / 100)).toFixed(1);
       resEl.classList.remove("hidden");
-
       if (needed <= 0) {
-        resEl.innerHTML = `<b>Hedef garanti!</b> Vize puanınla hedefin için finalde <b>0</b> puan bile yetiyor.`;
+        resEl.innerHTML = `<b>Hedef garanti!</b> Finalde <b>0</b> puan bile yetiyor.`;
       } else if (needed > 100) {
-        resEl.innerHTML = `Gerekli final puanı: <b>${needed}</b> (100'ün üzerinde; hedef ortalamayı güncellemen gerekebilir).`;
+        resEl.innerHTML = `Gerekli final puanı: <b>${needed}</b> (100'ün üzerinde).`;
       } else {
         resEl.innerHTML = `<b>${target}</b> ortalama için finalden en az <b>${needed}</b> almalısın (Final etkisi: %${finalW}).`;
       }
-    });
+    };
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
+    document.getElementById("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -985,27 +1061,24 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast("Yedek indirildi");
-    });
+    };
 
     document.getElementById("importFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
           if (!Array.isArray(parsed.notes) || !Array.isArray(parsed.courses)) {
-            showToast("Geçersiz yedek dosyası");
+            showToast("Geçersiz dosya");
             return;
           }
-          state = {
-            courses: parsed.courses,
-            notes: parsed.notes
-          };
+          state = { courses: parsed.courses, notes: parsed.notes };
           saveState();
           renderChips();
           renderNotes();
-          showToast("Yedek geri yüklendi");
+          showToast("Yedek yüklendi");
         } catch {
           showToast("Dosya okunamadı");
         }
@@ -1014,32 +1087,23 @@
     });
 
     function updateBackupStats() {
-      const imgCount = state.notes.filter((n) => Boolean(n.image)).length;
       document.getElementById("backupStats").textContent =
-        `Kayıtlı Not: ${state.notes.length} • Görselli Not: ${imgCount} • Kayıtlı Ders: ${state.courses.length}`;
+        `Not: ${state.notes.length} • Ders: ${state.courses.length}`;
     }
 
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
 
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "dark" ? "light" : "dark";
+    document.getElementById("themeToggle").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem(THEME_KEY, next);
-    });
+    };
 
     document.getElementById("searchInput").addEventListener("input", renderNotes);
-    document.getElementById("fabAdd").addEventListener("click", openNewNoteEditor);
-    document.getElementById("cancelEditBtn").addEventListener("click", () => switchTab("notes"));
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.tab === "editor") {
-          openNewNoteEditor();
-        } else {
-          switchTab(btn.dataset.tab);
-        }
-      });
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => switchTab(b.dataset.tab);
     });
 
     renderChips();
