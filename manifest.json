@@ -4,7 +4,14 @@
   "description": "Üniversite öğrencileri için sade, fotoğraf ve ses kayıtlı ders notu uygulaması.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F8FAFC",
+  "background_color": "#FEFAFC",
   "theme_color": "#4F46E5",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "1796742351243.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
 }
