@@ -14,9 +14,6 @@
       --muted: #94a3b8;
       --border: #334155;
       --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --accent: #22c55e;
-      --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
@@ -30,9 +27,6 @@
       --muted: #475569;
       --border: #cbd5e1;
       --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --accent: #16a34a;
-      --warn: #d97706;
       --danger: #dc2626;
       --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
@@ -47,7 +41,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 90px;
       line-height: 1.45;
     }
 
@@ -69,7 +63,6 @@
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
 
     .brand p {
@@ -89,10 +82,6 @@
       cursor: pointer;
     }
 
-    .icon-btn:hover {
-      background: var(--surface-2);
-    }
-
     .search-box {
       width: 100%;
       padding: 12px 14px;
@@ -103,10 +92,6 @@
       font-size: 0.95rem;
       margin-bottom: 12px;
       outline: none;
-    }
-
-    .search-box:focus {
-      border-color: var(--primary);
     }
 
     .chips {
@@ -232,10 +217,6 @@
       color: var(--text);
     }
 
-    .btn:hover {
-      opacity: 0.92;
-    }
-
     .btn-primary {
       background: var(--primary);
       color: #fff;
@@ -273,10 +254,6 @@
     textarea {
       min-height: 130px;
       resize: vertical;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
     }
 
     .row-2 {
@@ -389,7 +366,6 @@
       <button class="icon-btn" id="themeToggle" type="button">Tema</button>
     </header>
 
-    <!-- SEKME 1: NOTLAR -->
     <section id="tab-notes">
       <input class="search-box" id="searchInput" type="search" placeholder="Not başlığı, ders veya içerik ara..." />
       <div class="chips" id="courseChips"></div>
@@ -399,7 +375,6 @@
       </div>
     </section>
 
-    <!-- SEKME 2: NOT EKLE / DÜZENLE -->
     <section id="tab-editor" class="hidden">
       <div class="card">
         <h2 id="editorHeading" style="margin-top:0;font-size:1.1rem;">Yeni Ders Notu</h2>
@@ -443,7 +418,6 @@
       </div>
     </section>
 
-    <!-- SEKME 3: DERSLER & HEDEF NOT -->
     <section id="tab-tools" class="hidden">
       <div class="card">
         <h2 style="margin-top:0;font-size:1.05rem;">Derslerim</h2>
@@ -459,4 +433,124 @@
         <div class="row-2">
           <div class="form-group">
             <label for="midtermScore">Vize Notu (0-100)</label>
-            
+            <input id="midtermScore" type="number" min="0" max="100" placeholder="Örn: 65" />
+          </div>
+          <div class="form-group">
+            <label for="midtermWeight">Vize Etkisi (%)</label>
+            <input id="midtermWeight" type="number" min="1" max="99" value="40" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="targetAverage">Hedef Ortalama (0-100)</label>
+          <input id="targetAverage" type="number" min="0" max="100" value="60" />
+        </div>
+        <button class="btn btn-primary" type="button" id="calcFinalBtn">Finalde Kaç Lazım?</button>
+        <div class="result-box hidden" id="finalResult"></div>
+      </div>
+    </section>
+
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.05rem;">Yedek Al ve Geri Yükle</h2>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+          Notlarını ve derslerini JSON dosyası olarak indirip veri kaybına karşı saklayabilir veya başka cihazda geri yükleyebilirsin.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-primary" type="button" id="exportBtn">Yedek İndir (.json)</button>
+          <label class="btn" style="margin:0;">
+            Yedek Yükle (.json)
+            <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div id="backupStats" style="font-size:0.82rem;color:var(--muted);"></div>
+      </div>
+    </section>
+  </div>
+
+  <button class="fab" id="fabAdd" type="button" title="Yeni Not">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="notes" type="button">Notlarım</button>
+    <button class="nav-btn" data-tab="editor" type="button">Not Yaz</button>
+    <button class="nav-btn" data-tab="tools" type="button">Ders & Hedef</button>
+    <button class="nav-btn" data-tab="backup" type="button">Yedek</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "uninot_v3_data";
+      const THEME_KEY = "uninot_v3_theme";
+      const todayStr = new Date().toLocaleDateString("tr-TR");
+
+      const defaultData = {
+        courses: ["Genel", "Ders Notları", "Sınav Hazırlık"],
+        notes: [
+          {
+            id: "sample-intro-1",
+            title: "ÜniNot'a Hoş Geldin — Hızlı Kullanım Rehberi",
+            course: "Genel",
+            tag: "Genel",
+            status: "todo",
+            content: "- Sağ alttaki + butonundan veya alt menüdeki 'Not Yaz' sekmesinden saniyeler içinde yeni not ekleyebilirsin.\n- Üstteki ders butonlarıyla notlarını filtreleyebilir, arama çubuğundan kelimeyle bulabilirsin.\n- Not kartlarındaki 'Kopyala' ve 'PDF / Yazdır' butonlarıyla notlarını kolayca paylaşabilir veya kaydedebilirsin.\n- Dilediğinde bu örnek notu 'Sil' butonuyla kaldırabilirsin.",
+            updatedAt: todayStr
+          },
+          {
+            id: "sample-intro-2",
+            title: "Sınav Dönemi Çalışma & Yedek İpuçları",
+            course: "Sınav Hazırlık",
+            tag: "Vize",
+            status: "done",
+            content: "- 'Ders & Hedef' sekmesinden kendi derslerini ekleyip finalde kaç puan alman gerektiğini hesaplayabilirsin.\n- Notlarının çalışma durumunu 'Tekrar Gerekli' veya 'Çalışıldı' olarak işaretleyerek eksik konularını takip edebilirsin.\n- 'Yedek' sekmesinden notlarını .json dosyası olarak indirip güvende tutabilirsin.",
+            updatedAt: todayStr
+          }
+        ]
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return {
+            courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : ["Genel"],
+            notes: Array.isArray(parsed.notes) ? parsed.notes : []
+          };
+        } catch (e) {
+          return cloneDefault();
+        }
+      }
+
+      let state = loadState();
+      let activeCourse = "Tümü";
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        updateBackupStats();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function switchTab(tabName
