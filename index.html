@@ -1,0 +1,1601 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ÜniNot — Üniversite Ders Notu Uygulaması</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Özel Kaydırma Çubuğu ve Mobil Uygulama Hissiyatı */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Yatay kaydırma çubuklarını gizle (Ders filtreleri için) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ses kaydı nabız animasyonu */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .recording-pulse {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Yumuşak sayfa geçişleri */
+    .view-transition {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex justify-center transition-colors duration-200">
+
+  <!-- Mobil Uygulama Ana Çerçevesi (Masaüstünde ortalanmış 480px mobil görünüm, mobilde tam ekran) -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] shadow-2xl relative flex flex-col overflow-x-hidden border-x border-slate-200/70 dark:border-slate-800">
+
+    <!-- ==================== ÜST BİLGİ ÇUBUĞU (HEADER) ==================== -->
+    <header id="main-header" class="sticky top-0 z-20 bg-[#F8FAFC]/90 dark:bg-[#0F172A]/90 backdrop-blur-md px-5 pt-4 pb-3 border-b border-slate-200/60 dark:border-slate-800/80">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm shadow-brand-600/30">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">ÜniNot</h1>
+            <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Akademik Not Defterim</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Gece / Gündüz Modu Butonu -->
+          <button id="btn-theme-toggle" onclick="toggleTheme()" title="Tema Değiştir" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition active:scale-95">
+            <i id="icon-sun" data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+            <i id="icon-moon" data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+          </button>
+
+          <!-- Yedekleme / Ayarlar Butonu -->
+          <button onclick="openSettingsModal()" title="Yedekle ve Ayarlar" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition active:scale-95">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Arama Çubuğu -->
+      <div class="mt-3 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleSearch(this.value)"
+          placeholder="Not başlığı, ders kodu veya içerik ara..."
+          class="w-full pl-10 pr-9 py-2.5 text-sm bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+        />
+        <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ANA İÇERİK ALANI ==================== -->
+    <main class="flex-1 pb-24">
+
+      <!-- SEKME 1: NOTLARIM (HOME VIEW) -->
+      <section id="view-notes" class="view-transition">
+        <!-- Ders Filtre Şeridi (Yatay Kaydırmalı Haplar) -->
+        <div class="px-5 pt-3.5 pb-2">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Ders Filtresi</span>
+            <button onclick="switchTab('courses')" class="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+              <span>Dersleri Yönet</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="course-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Not İstatistik Özeti -->
+        <div class="px-5 py-1.5 flex items-center justify-between">
+          <h2 id="notes-section-title" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tüm Ders Notları</h2>
+          <span id="notes-count-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 not</span>
+        </div>
+
+        <!-- Not Kartları Listesi -->
+        <div id="notes-list-container" class="px-5 pt-2 space-y-3">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </section>
+
+      <!-- SEKME 2: DERSLERİM (COURSES VIEW) -->
+      <section id="view-courses" class="hidden view-transition px-5 pt-4">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Dönem Derslerim</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ders ekleyerek notlarını düzenli tut</p>
+          </div>
+          <button onclick="openCourseModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Yeni Ders</span>
+          </button>
+        </div>
+
+        <div id="courses-list-container" class="space-y-3">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== YÜZEN YENİ NOT BUTONU (FAB) ==================== -->
+    <button
+      id="fab-add-note"
+      onclick="openNoteEditor()"
+      aria-label="Yeni Not Ekle"
+      class="fixed bottom-20 right-5 sm:right-[calc(50%-220px)] z-20 w-14 h-14 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-600/35 flex items-center justify-center transition-transform active:scale-90"
+    >
+      <i data-lucide="pen-square" class="w-6 h-6"></i>
+    </button>
+
+    <!-- ==================== ALT NAVİGASYON ÇUBUĞU (BOTTOM NAV) ==================== -->
+    <nav class="fixed bottom-0 w-full max-w-[480px] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-6 py-2 flex items-center justify-around">
+      <button id="nav-btn-notes" onclick="switchTab('notes')" class="flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand-600 dark:text-brand-400 font-semibold transition">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span class="text-[11px]">Notlarım</span>
+      </button>
+
+      <button id="nav-btn-courses" onclick="switchTab('courses')" class="flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium transition">
+        <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+        <span class="text-[11px]">Derslerim</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAM EKRAN NOT DÜZENLEYİCİ (NOTE EDITOR OVERLAY) ==================== -->
+    <div id="note-editor-overlay" class="fixed inset-0 z-40 hidden justify-center bg-slate-900/40 backdrop-blur-xs">
+      <div class="w-full max-w-[480px] h-full bg-[#F8FAFC] dark:bg-[#0F172A] flex flex-col shadow-2xl view-transition">
+        
+        <!-- Editör Üst Bar -->
+        <div class="px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <button onclick="closeNoteEditor()" class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2 py-1.5 rounded-lg text-sm font-medium">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span>Geri</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span id="save-status-indicator" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1 opacity-0 transition-opacity">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>Kaydedildi</span>
+            </span>
+
+            <button id="btn-delete-note" onclick="promptDeleteCurrentNote()" class="hidden p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Notu Sil">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </button>
+
+            <button onclick="saveAndCloseNoteEditor()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+              Kaydet
+            </button>
+          </div>
+        </div>
+
+        <!-- Editör İçerik Formu -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
+          
+          <!-- Ders ve Hafta Seçimi -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Ders Seçimi</label>
+              <select id="note-course-select" onchange="triggerAutoSave()" class="w-full px-3 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                <!-- JS ile doldurulacak -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Hafta / Dönem</label>
+              <select id="note-week-select" onchange="triggerAutoSave()" class="w-full px-3 py-2.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                <option value="1. Hafta">1. Hafta</option>
+                <option value="2. Hafta">2. Hafta</option>
+                <option value="3. Hafta">3. Hafta</option>
+                <option value="4. Hafta">4. Hafta</option>
+                <option value="5. Hafta">5. Hafta</option>
+                <option value="6. Hafta">6. Hafta</option>
+                <option value="7. Hafta">7. Hafta</option>
+                <option value="Vize Notları">Vize Notları</option>
+                <option value="8. Hafta">8. Hafta</option>
+                <option value="9. Hafta">9. Hafta</option>
+                <option value="10. Hafta">10. Hafta</option>
+                <option value="11. Hafta">11. Hafta</option>
+                <option value="12. Hafta">12. Hafta</option>
+                <option value="13. Hafta">13. Hafta</option>
+                <option value="14. Hafta">14. Hafta</option>
+                <option value="Final Notları">Final Notları</option>
+                <option value="Bütünleme / Özet">Bütünleme / Özet</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Not Başlığı -->
+          <div>
+            <input
+              type="text"
+              id="note-title-input"
+              oninput="triggerAutoSave()"
+              placeholder="Konu Başlığı (örn. Arz-Talep Dengesi ve Esneklik)"
+              class="w-full px-0 py-1.5 text-xl font-bold bg-transparent border-b border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-brand-500 transition"
+            />
+          </div>
+
+          <!-- Ders Notu Metin Alanı -->
+          <div>
+            <textarea
+              id="note-body-input"
+              oninput="triggerAutoSave()"
+              rows="8"
+              placeholder="Ders notlarını buraya yazmaya başla... Önemli formülleri, hocanın vurguladığı noktaları veya sınav ipuçlarını ekleyebilirsin."
+              class="w-full p-3.5 text-[15px] leading-relaxed bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 resize-none"
+            ></textarea>
+          </div>
+
+          <!-- ==================== SES KAYDI BÖLÜMÜ ==================== -->
+          <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Ders Ses Kayıtları</h3>
+                  <p class="text-[11px] text-slate-400">Hocanın anlattıklarını anında kaydet</p>
+                </div>
+              </div>
+
+              <!-- Ses Dosyası Yükleme Yedeği -->
+              <label class="cursor-pointer text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700/60 transition flex items-center gap-1">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Ses Yükle</span>
+                <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFileUpload(event)" />
+              </label>
+            </div>
+
+            <!-- Kayıt Kontrolleri -->
+            <div id="audio-recorder-controls" class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <div class="flex items-center gap-3">
+                <div class="relative flex items-center justify-center">
+                  <span id="rec-pulse-ring" class="hidden absolute w-10 h-10 rounded-full bg-rose-500/40 recording-pulse"></span>
+                  <button
+                    id="btn-toggle-record"
+                    type="button"
+                    onclick="toggleAudioRecording()"
+                    class="relative z-10 w-10 h-10 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-sm transition active:scale-95"
+                  >
+                    <i id="icon-mic-start" data-lucide="mic" class="w-5 h-5"></i>
+                    <i id="icon-mic-stop" data-lucide="square" class="w-4 h-4 hidden fill-current"></i>
+                  </button>
+                </div>
+                <div>
+                  <div id="rec-status-text" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Kayıt Başlat</div>
+                  <div id="rec-timer" class="text-xs font-mono text-slate-500 dark:text-slate-400">00:00</div>
+                </div>
+              </div>
+
+              <span id="rec-hint" class="text-[11px] text-slate-400 max-w-[140px] text-right">
+                Mikrofona dokun ve dersi kaydet
+              </span>
+            </div>
+
+            <!-- Kaydedilen Ses Listesi -->
+            <div id="note-audios-list" class="mt-3 space-y-2">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+
+          <!-- ==================== FOTOĞRAF EKLEME BÖLÜMÜ ==================== -->
+          <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Tahta & Slayt Fotoğrafları</h3>
+                  <p class="text-[11px] text-slate-400">Otomatik sıkıştırılarak kaydedilir</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <!-- Kameradan Çek -->
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 hover:bg-brand-100 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Kamera</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+                </label>
+
+                <!-- Galeriden Seç -->
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>Galeri</span>
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Eklenen Fotoğraflar Grid -->
+            <div id="note-images-grid" class="grid grid-cols-3 gap-2.5 mt-2">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DERS EKLE / DÜZENLE MODALI ==================== -->
+    <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+      <div class="w-full max-w-[400px] bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 view-transition">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="course-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Yeni Ders Ekle</h3>
+          <button onclick="closeCourseModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveCourseForm(event)" class="space-y-4">
+          <input type="hidden" id="edit-course-id" />
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ders Kodu (İsteğe Bağlı)</label>
+            <input
+              type="text"
+              id="course-code-input"
+              placeholder="Örn: IKT231 veya MUD101"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ders Adı *</label>
+            <input
+              type="text"
+              id="course-name-input"
+              required
+              placeholder="Örn: Yönetim Ekonomisi"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Öğretim Üyesi (İsteğe Bağlı)</label>
+            <input
+              type="text"
+              id="course-instructor-input"
+              placeholder="Örn: Prof. Dr. Ahmet Yılmaz"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Ders Etiket Rengi</label>
+            <div id="color-picker-group" class="flex items-center gap-2.5 flex-wrap">
+              <!-- JS ile renk seçenekleri eklenecek -->
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center gap-2.5">
+            <button type="button" onclick="closeCourseModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold hover:bg-slate-200 transition">
+              İptal
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              Dersi Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== AYARLAR & YEDEKLEME MODALI ==================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+      <div class="w-full max-w-[400px] bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 view-transition">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-brand-600"></i>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Veri Yedekleme & Bilgi</h3>
+          </div>
+          <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+          Tüm ders notların, fotoğrafların ve ses kayıtların cihazının hafızasında güvenle saklanır. Cihaz değişikliği veya sıfırlama öncesinde yedek alabilirsin.
+        </p>
+
+        <!-- Depolama Kullanım Göstergesi -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 mb-4">
+          <div class="flex justify-between text-xs font-medium mb-1.5">
+            <span class="text-slate-600 dark:text-slate-300">Yerel Hafıza Kullanımı</span>
+            <span id="storage-usage-text" class="text-brand-600 dark:text-brand-400 font-semibold">0 KB</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="storage-usage-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="exportBackupJSON()" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Tüm Notları Yedekle (JSON İndir)</span>
+          </button>
+
+          <label class="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Yedekten Geri Yükle (JSON Seç)</span>
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+          <p class="text-[11px] text-slate-400">ÜniNot v1.0 • PWA & Google Play TWA Uyumlu</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAM EKRAN FOTOĞRAF ÖNİZLEME (LIGHTBOX) ==================== -->
+    <div id="image-lightbox" class="fixed inset-0 z-50 hidden flex-col bg-black/95 p-4">
+      <div class="flex items-center justify-between text-white py-2">
+        <span class="text-xs font-medium text-slate-300">Ders Fotoğrafı</span>
+        <button onclick="closeLightbox()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex-1 flex items-center justify-center overflow-hidden">
+        <img id="lightbox-img" src="" alt="Tam Ekran Not Fotoğrafı" class="max-w-full max-h-[82vh] object-contain rounded-xl shadow-2xl" />
+      </div>
+    </div>
+
+    <!-- ==================== ÖZEL ONAY PENCERESİ (CONFIRM DIALOG) ==================== -->
+    <div id="confirm-dialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+      <div class="w-full max-w-[340px] bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 text-center view-transition">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h4 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white mb-1">Emin misin?</h4>
+        <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">Bu işlem geri alınamaz.</p>
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">
+            Vazgeç
+          </button>
+          <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
+            Evet, Sil
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BİLDİRİM TOAST MESAJI ==================== -->
+    <div id="toast-notification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2">
+        <i id="toast-icon" data-lucide="info" class="w-4 h-4 text-brand-400 dark:text-brand-600"></i>
+        <span id="toast-message">İşlem tamamlandı</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== UYGULAMA JAVASCRIPT MANTIĞI ==================== -->
+  <script>
+    // -------------------- SABİTLER VE RENK PALETİ --------------------
+    const STORAGE_KEY_COURSES = 'uninote_courses_v1';
+    const STORAGE_KEY_NOTES = 'uninote_notes_v1';
+    const STORAGE_KEY_THEME = 'uninote_theme_v1';
+
+    const COURSE_COLORS = [
+      { id: 'indigo', hex: '#4F46E5', bg: 'bg-indigo-50 dark:bg-indigo-950/60', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-200 dark:border-indigo-800' },
+      { id: 'emerald', hex: '#059669', bg: 'bg-emerald-50 dark:bg-emerald-950/60', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800' },
+      { id: 'sky', hex: '#0284C7', bg: 'bg-sky-50 dark:bg-sky-950/60', text: 'text-sky-600 dark:text-sky-400', border: 'border-sky-200 dark:border-sky-800' },
+      { id: 'amber', hex: '#D97706', bg: 'bg-amber-50 dark:bg-amber-950/60', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-800' },
+      { id: 'rose', hex: '#E11D48', bg: 'bg-rose-50 dark:bg-rose-950/60', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-800' },
+      { id: 'violet', hex: '#7C3AED', bg: 'bg-violet-50 dark:bg-violet-950/60', text: 'text-violet-600 dark:text-violet-400', border: 'border-violet-200 dark:border-violet-800' }
+    ];
+
+    // -------------------- UYGULAMA DURUMU (STATE) --------------------
+    let courses = [];
+    let notes = [];
+    let selectedCourseFilter = 'all';
+    let searchQuery = '';
+    let activeTab = 'notes';
+
+    // Aktif Düzenlenen Not Durumu
+    let currentEditingNote = null;
+    let autoSaveTimeout = null;
+    let selectedModalColor = 'indigo';
+
+    // Ses Kaydı (MediaRecorder) Durumu
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordingSeconds = 0;
+    let recordingTimerInterval = null;
+
+    // -------------------- ÖRNEK BAŞLANGIÇ VERİLERİ --------------------
+    function getDefaultData() {
+      const sampleCourses = [
+        { id: 'c_ikt231', code: 'IKT231', name: 'Yönetim Ekonomisi', instructor: 'Prof. Dr. Selim Kaya', color: 'indigo' },
+        { id: 'c_mud101', code: 'MUD101', name: 'Finansal Muhasebe 1', instructor: 'Doç. Dr. Zeynep Demir', color: 'emerald' },
+        { id: 'c_ikt102', code: 'IKT102', name: 'İktisat Teorisi 1', instructor: 'Dr. Öğr. Üyesi Mert Aksoy', color: 'sky' }
+      ];
+
+      const now = Date.now();
+      const sampleNotes = [
+        {
+          id: 'n_sample_1',
+          courseId: 'c_ikt231',
+          week: '3. Hafta',
+          title: 'Talep Esnekliği ve Marjinal Hasılat İlişkisi',
+          body: '• Fiyat esnekliği |Ed| > 1 ise talep esnektir; fiyat düşüşü toplam hasılatı artırır.\n• Marjinal Hasılat Formülü: MR = P × (1 - 1/|Ed|)\n• Hoca vizede bu formülden mutlaka sayısal bir yorum sorusu geleceğini vurguladı.',
+          images: [],
+          audios: [],
+          updatedAt: now - 3600000
+        },
+        {
+          id: 'n_sample_2',
+          courseId: 'c_mud101',
+          week: '2. Hafta',
+          title: 'Tekdüzen Hesap Planı ve Bilanço İlkeleri',
+          body: '• Aktif hesaplar (1 ve 2 grubu) artışlarda borçlanır, azalışlarda alacaklanır.\n• Pasif hesaplar (3, 4 ve 5 grubu) artışlarda alacaklanır.\n• Dönem sonu envanter işlemlerinde 100 Kasa ve 102 Bankalar mutabakatı önemli.',
+          images: [],
+          audios: [],
+          updatedAt: now - 86400000
+        },
+        {
+          id: 'n_sample_3',
+          courseId: 'c_ikt102',
+          week: 'Vize Notları',
+          title: 'Tüketici Dengesi ve Kayıtsızlık Eğrileri',
+          body: '• Kayıtsızlık eğrileri orijine göre dışbükeydir (azalan marjinal ikame oranı).\n• Tüketici dengesi, bütçe doğrusunun kayıtsızlık eğrisine teğet olduğu noktada (MRS = Px / Py) sağlanır.',
+          images: [],
+          audios: [],
+          updatedAt: now - 172800000
+        }
+      ];
+
+      return { sampleCourses, sampleNotes };
+    }
+
+    // -------------------- BAŞLATMA (INIT) --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadDataFromStorage();
+      injectPWAManifest();
+      renderAll();
+      lucide.createIcons();
+    });
+
+    // Dinamik PWA Manifest (Google Play TWA / Ana Ekrana Ekleme Desteği)
+    function injectPWAManifest() {
+      const manifest = {
+        name: "ÜniNot - Üniversite Ders Notu Uygulaması",
+        short_name: "ÜniNot",
+        description: "Üniversite öğrencileri için sade, fotoğraf ve ses kayıtlı ders notu uygulaması.",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#F8FAFC",
+        theme_color: "#4F46E5",
+        orientation: "portrait"
+      };
+      const stringManifest = JSON.stringify(manifest);
+      const blob = new Blob([stringManifest], { type: 'application/json' });
+      const manifestURL = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+    }
+
+    // -------------------- VERİ YÖNETİMİ (LOCALSTORAGE) --------------------
+    function loadDataFromStorage() {
+      try {
+        const storedCourses = localStorage.getItem(STORAGE_KEY_COURSES);
+        const storedNotes = localStorage.getItem(STORAGE_KEY_NOTES);
+
+        if (storedCourses && storedNotes) {
+          courses = JSON.parse(storedCourses);
+          notes = JSON.parse(storedNotes);
+        } else {
+          const defaults = getDefaultData();
+          courses = defaults.sampleCourses;
+          notes = defaults.sampleNotes;
+          saveDataToStorage();
+        }
+      } catch (e) {
+        console.error('Veri yükleme hatası:', e);
+        const defaults = getDefaultData();
+        courses = defaults.sampleCourses;
+        notes = defaults.sampleNotes;
+      }
+    }
+
+    function saveDataToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_COURSES, JSON.stringify(courses));
+        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes));
+        return true;
+      } catch (e) {
+        showToast('Depolama alanı doldu! Eski ses veya fotoğrafları temizleyip yedek alın.', 'alert-circle');
+        return false;
+      }
+    }
+
+    // -------------------- TEMA YÖNETİMİ (LIGHT / DARK) --------------------
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+
+    // -------------------- SEKME GEÇİŞLERİ --------------------
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const viewNotes = document.getElementById('view-notes');
+      const viewCourses = document.getElementById('view-courses');
+      const btnNotes = document.getElementById('nav-btn-notes');
+      const btnCourses = document.getElementById('nav-btn-courses');
+      const fab = document.getElementById('fab-add-note');
+
+      if (tabName === 'notes') {
+        viewNotes.classList.remove('hidden');
+        viewCourses.classList.add('hidden');
+        fab.classList.remove('hidden');
+
+        btnNotes.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand-600 dark:text-brand-400 font-semibold transition';
+        btnCourses.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium transition';
+        renderNotesView();
+      } else {
+        viewNotes.classList.add('hidden');
+        viewCourses.classList.remove('hidden');
+        fab.classList.add('hidden');
+
+        btnCourses.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand-600 dark:text-brand-400 font-semibold transition';
+        btnNotes.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium transition';
+        renderCoursesView();
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------- ARAMA & FİLTRELEME --------------------
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      const clearBtn = document.getElementById('btn-clear-search');
+      if (searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderNotesView();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+    }
+
+    function selectCourseFilter(courseId) {
+      selectedCourseFilter = courseId;
+      renderNotesView();
+    }
+
+    // -------------------- EKRAN RENDER FONKSİYONLARI --------------------
+    function renderAll() {
+      renderNotesView();
+      renderCoursesView();
+    }
+
+    function getColorConfig(colorId) {
+      return COURSE_COLORS.find(c => c.id === colorId) || COURSE_COLORS[0];
+    }
+
+    function formatRelativeDate(timestamp) {
+      const diff = Date.now() - timestamp;
+      const minutes = Math.floor(diff / 60000);
+      if (minutes < 1) return 'Az önce';
+      if (minutes < 60) return `${minutes} dk önce`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} saat önce`;
+      const date = new Date(timestamp);
+      return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+    }
+
+    function renderNotesView() {
+      // 1. Ders Filtre Haplarını Oluştur
+      const pillsContainer = document.getElementById('course-filter-pills');
+      let pillsHTML = `
+        <button onclick="selectCourseFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+          selectedCourseFilter === 'all'
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700'
+        }">
+          Tümü
+        </button>
+      `;
+
+      courses.forEach(course => {
+        const isSelected = selectedCourseFilter === course.id;
+        const color = getColorConfig(course.color);
+        const label = course.code ? `${course.code}` : course.name;
+        pillsHTML += `
+          <button onclick="selectCourseFilter('${course.id}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+            isSelected
+              ? 'bg-brand-600 text-white shadow-xs'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700'
+          }">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${isSelected ? '#FFFFFF' : color.hex}"></span>
+            <span>${escapeHTML(label)}</span>
+          </button>
+        `;
+      });
+      pillsContainer.innerHTML = pillsHTML;
+
+      // 2. Notları Filtrele ve Sırala
+      let filteredNotes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt);
+
+      if (selectedCourseFilter !== 'all') {
+        filteredNotes = filteredNotes.filter(n => n.courseId === selectedCourseFilter);
+        const activeCourse = courses.find(c => c.id === selectedCourseFilter);
+        document.getElementById('notes-section-title').textContent = activeCourse ? activeCourse.name : 'Ders Notları';
+      } else {
+        document.getElementById('notes-section-title').textContent = 'Tüm Ders Notları';
+      }
+
+      if (searchQuery) {
+        filteredNotes = filteredNotes.filter(note => {
+          const course = courses.find(c => c.id === note.courseId);
+          const courseText = course ? `${course.code} ${course.name}`.toLowerCase() : '';
+          return (
+            (note.title && note.title.toLowerCase().includes(searchQuery)) ||
+            (note.body && note.body.toLowerCase().includes(searchQuery)) ||
+            (note.week && note.week.toLowerCase().includes(searchQuery)) ||
+            courseText.includes(searchQuery)
+          );
+        });
+      }
+
+      document.getElementById('notes-count-badge').textContent = `${filteredNotes.length} not`;
+
+      // 3. Not Kartlarını Listele
+      const listContainer = document.getElementById('notes-list-container');
+      if (filteredNotes.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-8 text-center mt-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="notebook-pen" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Henüz not bulunamadı</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Sağ alttaki kalem butonuna dokunarak ilk ders notunu, fotoğrafını veya ses kaydını ekleyebilirsin.</p>
+            <button onclick="openNoteEditor()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold shadow-xs">
+              + Yeni Not Oluştur
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      listContainer.innerHTML = filteredNotes.map(note => {
+        const course = courses.find(c => c.id === note.courseId) || { code: '', name: 'Genel Not', color: 'indigo' };
+        const color = getColorConfig(course.color);
+        const imgCount = note.images ? note.images.length : 0;
+        const audioCount = note.audios ? note.audios.length : 0;
+
+        return `
+          <article onclick="openNoteEditor('${note.id}')" class="cursor-pointer bg-white dark:bg-slate-800/90 hover:bg-slate-50/90 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 shadow-2xs transition active:scale-[0.99]">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${color.bg} ${color.text}">
+                  ${escapeHTML(course.code ? `${course.code} • ${course.name}` : course.name)}
+                </span>
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
+                  ${escapeHTML(note.week || '1. Hafta')}
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400 shrink-0">${formatRelativeDate(note.updatedAt)}</span>
+            </div>
+
+            <h3 class="text-[15px] font-bold text-slate-900 dark:text-white mb-1 line-clamp-1">
+              ${escapeHTML(note.title || 'Başlıksız Ders Notu')}
+            </h3>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+              ${escapeHTML(note.body || 'İçerik eklenmemiş...')}
+            </p>
+
+            ${(imgCount > 0 || audioCount > 0) ? `
+              <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-3">
+                ${imgCount > 0 ? `
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>${imgCount} Fotoğraf</span>
+                  </span>
+                ` : ''}
+                ${audioCount > 0 ? `
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                    <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                    <span>${audioCount} Ses Kaydı</span>
+                  </span>
+                ` : ''}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderCoursesView() {
+      const container = document.getElementById('courses-list-container');
+      if (courses.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-8 text-center">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Henüz kayıtlı bir dersin yok.</p>
+            <button onclick="openCourseModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">+ İlk Dersini Ekle</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = courses.map(course => {
+        const color = getColorConfig(course.color);
+        const courseNoteCount = notes.filter(n => n.courseId === course.id).length;
+
+        return `
+          <div class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
+            <div onclick="filterByCourseAndGo('${course.id}')" class="flex items-center gap-3.5 flex-1 cursor-pointer">
+              <div class="w-11 h-11 rounded-2xl ${color.bg} ${color.text} flex items-center justify-center font-bold text-sm shrink-0">
+                ${escapeHTML((course.code || course.name).substring(0, 3).toUpperCase())}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  ${course.code ? `<span class="text-xs font-bold ${color.text}">${escapeHTML(course.code)}</span>` : ''}
+                  <span class="text-xs text-slate-400">• ${courseNoteCount} Not</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(course.name)}</h3>
+                ${course.instructor ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(course.instructor)}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button onclick="openCourseModal('${course.id}')" class="p-2 rounded-xl text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Düzenle">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="promptDeleteCourse('${course.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterByCourseAndGo(courseId) {
+      selectedCourseFilter = courseId;
+      switchTab('notes');
+    }
+
+    // -------------------- DERS EKLEME / DÜZENLEME --------------------
+    function openCourseModal(courseId = null) {
+      const modal = document.getElementById('course-modal');
+      const titleEl = document.getElementById('course-modal-title');
+      const idInput = document.getElementById('edit-course-id');
+      const codeInput = document.getElementById('course-code-input');
+      const nameInput = document.getElementById('course-name-input');
+      const instInput = document.getElementById('course-instructor-input');
+
+      if (courseId) {
+        const course = courses.find(c => c.id === courseId);
+        if (!course) return;
+        titleEl.textContent = 'Dersi Düzenle';
+        idInput.value = course.id;
+        codeInput.value = course.code || '';
+        nameInput.value = course.name || '';
+        instInput.value = course.instructor || '';
+        selectedModalColor = course.color || 'indigo';
+      } else {
+        titleEl.textContent = 'Yeni Ders Ekle';
+        idInput.value = '';
+        codeInput.value = '';
+        nameInput.value = '';
+        instInput.value = '';
+        selectedModalColor = 'indigo';
+      }
+
+      renderColorPicker();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCourseModal() {
+      const modal = document.getElementById('course-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderColorPicker() {
+      const group = document.getElementById('color-picker-group');
+      group.innerHTML = COURSE_COLORS.map(c => `
+        <button
+          type="button"
+          onclick="selectCourseColor('${c.id}')"
+          class="w-8 h-8 rounded-full flex items-center justify-center transition transform ${selectedModalColor === c.id ? 'scale-110 ring-2 ring-offset-2 ring-slate-400 dark:ring-offset-slate-900' : 'opacity-75 hover:opacity-100'}"
+          style="background-color: ${c.hex}"
+        >
+          ${selectedModalColor === c.id ? '<i data-lucide="check" class="w-4 h-4 text-white"></i>' : ''}
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectCourseColor(colorId) {
+      selectedModalColor = colorId;
+      renderColorPicker();
+    }
+
+    function saveCourseForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-course-id').value;
+      const code = document.getElementById('course-code-input').value.trim().toUpperCase();
+      const name = document.getElementById('course-name-input').value.trim();
+      const instructor = document.getElementById('course-instructor-input').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const idx = courses.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          courses[idx] = { ...courses[idx], code, name, instructor, color: selectedModalColor };
+        }
+        showToast('Ders bilgileri güncellendi');
+      } else {
+        const newCourse = {
+          id: 'c_' + Date.now(),
+          code,
+          name,
+          instructor,
+          color: selectedModalColor
+        };
+        courses.push(newCourse);
+        showToast('Yeni ders eklendi');
+      }
+
+      saveDataToStorage();
+      closeCourseModal();
+      renderAll();
+    }
+
+    function promptDeleteCourse(courseId) {
+      const course = courses.find(c => c.id === courseId);
+      if (!course) return;
+      openConfirmDialog(
+        'Dersi Sil',
+        `"${course.name}" dersini silmek istediğine emin misin? Bu derse ait notlar silinmez, genel listede görünmeye devam eder.`,
+        () => {
+          courses = courses.filter(c => c.id !== courseId);
+          if (selectedCourseFilter === courseId) selectedCourseFilter = 'all';
+          saveDataToStorage();
+          renderAll();
+          showToast('Ders silindi');
+        }
+      );
+    }
+
+    // -------------------- NOT DÜZENLEYİCİ (NOTE EDITOR) --------------------
+    function openNoteEditor(noteId = null) {
+      // Eğer hiç ders yoksa önce varsayılan bir ders oluştur
+      if (courses.length === 0) {
+        courses.push({ id: 'c_genel', code: 'GNL101', name: 'Genel Ders Notları', instructor: '', color: 'indigo' });
+        saveDataToStorage();
+      }
+
+      const courseSelect = document.getElementById('note-course-select');
+      courseSelect.innerHTML = courses.map(c => `
+        <option value="${c.id}">${escapeHTML(c.code ? `${c.code} - ${c.name}` : c.name)}</option>
+      `).join('');
+
+      const deleteBtn = document.getElementById('btn-delete-note');
+
+      if (noteId) {
+        const existing = notes.find(n => n.id === noteId);
+        if (!existing) return;
+        currentEditingNote = JSON.parse(JSON.stringify(existing));
+        deleteBtn.classList.remove('hidden');
+      } else {
+        const defaultCourseId = selectedCourseFilter !== 'all' ? selectedCourseFilter : courses[0].id;
+        currentEditingNote = {
+          id: 'n_' + Date.now(),
+          courseId: defaultCourseId,
+          week: '1. Hafta',
+          title: '',
+          body: '',
+          images: [],
+          audios: [],
+          updatedAt: Date.now(),
+          isNew: true
+        };
+        deleteBtn.classList.add('hidden');
+      }
+
+      document.getElementById('note-course-select').value = currentEditingNote.courseId;
+      document.getElementById('note-week-select').value = currentEditingNote.week || '1. Hafta';
+      document.getElementById('note-title-input').value = currentEditingNote.title || '';
+      document.getElementById('note-body-input').value = currentEditingNote.body || '';
+
+      renderEditorAttachments();
+
+      const overlay = document.getElementById('note-editor-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function triggerAutoSave() {
+      if (!currentEditingNote) return;
+      clearTimeout(autoSaveTimeout);
+      autoSaveTimeout = setTimeout(() => {
+        persistCurrentNote(false);
+      }, 500);
+    }
+
+    function persistCurrentNote(showIndicator = true) {
+      if (!currentEditingNote) return;
+
+      currentEditingNote.courseId = document.getElementById('note-course-select').value;
+      currentEditingNote.week = document.getElementById('note-week-select').value;
+      currentEditingNote.title = document.getElementById('note-title-input').value.trim();
+      currentEditingNote.body = document.getElementById('note-body-input').value;
+      currentEditingNote.updatedAt = Date.now();
+
+      // Tamamen boş yeni notları otomatik kaydetme (en az bir başlık, metin, foto veya ses varsa kaydet)
+      const hasContent =
+        currentEditingNote.title.length > 0 ||
+        currentEditingNote.body.trim().length > 0 ||
+        currentEditingNote.images.length > 0 ||
+        currentEditingNote.audios.length > 0;
+
+      if (!hasContent && currentEditingNote.isNew) return;
+
+      delete currentEditingNote.isNew;
+
+      const idx = notes.findIndex(n => n.id === currentEditingNote.id);
+      if (idx !== -1) {
+        notes[idx] = { ...currentEditingNote };
+      } else {
+        notes.unshift({ ...currentEditingNote });
+      }
+
+      if (saveDataToStorage() && showIndicator) {
+        const ind = document.getElementById('save-status-indicator');
+        ind.classList.remove('opacity-0');
+        setTimeout(() => ind.classList.add('opacity-0'), 1800);
+      }
+    }
+
+    function saveAndCloseNoteEditor() {
+      if (isRecording) {
+        stopAudioRecording();
+      }
+      persistCurrentNote(false);
+      closeNoteEditor();
+      showToast('Ders notu kaydedildi');
+    }
+
+    function closeNoteEditor() {
+      if (isRecording) {
+        stopAudioRecording();
+      }
+      clearTimeout(autoSaveTimeout);
+      const overlay = document.getElementById('note-editor-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      currentEditingNote = null;
+      renderNotesView();
+    }
+
+    function promptDeleteCurrentNote() {
+      if (!currentEditingNote) return;
+      openConfirmDialog(
+        'Notu Sil',
+        'Bu ders notunu, içindeki fotoğrafları ve ses kayıtlarını silmek istediğine emin misin?',
+        () => {
+          notes = notes.filter(n => n.id !== currentEditingNote.id);
+          saveDataToStorage();
+          closeNoteEditor();
+          showToast('Not silindi');
+        }
+      );
+    }
+
+    // -------------------- FOTOĞRAF EKLEME & SIKIŞTIRMA --------------------
+    function handleImageUpload(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0 || !currentEditingNote) return;
+
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        compressImageFile(file, 1024, 0.72, (compressedDataUrl) => {
+          currentEditingNote.images.push({
+            id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+            dataUrl: compressedDataUrl,
+            addedAt: Date.now()
+          });
+          persistCurrentNote(true);
+          renderEditorAttachments();
+          showToast('Fotoğraf eklendi');
+        });
+      });
+
+      event.target.value = '';
+    }
+
+    function compressImageFile(file, maxDimension, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeNoteImage(imageId) {
+      if (!currentEditingNote) return;
+      currentEditingNote.images = currentEditingNote.images.filter(img => img.id !== imageId);
+      persistCurrentNote(true);
+      renderEditorAttachments();
+    }
+
+    function openLightbox(dataUrl) {
+      document.getElementById('lightbox-img').src = dataUrl;
+      const lb = document.getElementById('image-lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('image-lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // -------------------- SES KAYDI (MEDIARECORDER API) --------------------
+    async function toggleAudioRecording() {
+      if (isRecording) {
+        stopAudioRecording();
+      } else {
+        await startAudioRecording();
+      }
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Tarayıcınız mikrofon kaydını desteklemiyor. "Ses Yükle"yi kullanabilirsiniz.', 'alert-circle');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+
+        // Düşük dosya boyutu için uygun ses codec seçimi
+        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
+          : undefined;
+
+        mediaRecorder = new MediaRecorder(stream, options);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            if (currentEditingNote) {
+              const durationStr = formatDuration(recordingSeconds);
+              currentEditingNote.audios.push({
+                id: 'aud_' + Date.now(),
+                name: `Ders Kaydı #${currentEditingNote.audios.length + 1}`,
+                duration: durationStr,
+                dataUrl: reader.result,
+                createdAt: Date.now()
+              });
+              persistCurrentNote(true);
+              renderEditorAttachments();
+              showToast('Ses kaydı nota eklendi');
+            }
+          };
+          reader.readAsDataURL(audioBlob);
+
+          // Mikrofon akışını kapat
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordingSeconds = 0;
+        updateRecordingUI(true);
+
+        recordingTimerInterval = setInterval(() => {
+          recordingSeconds++;
+          document.getElementById('rec-timer').textContent = formatDuration(recordingSeconds);
+          // Hafıza koruması için tek kaydı 5 dakika ile sınırla
+          if (recordingSeconds >= 300) {
+            stopAudioRecording();
+            showToast('5 dakikalık kayıt sınırına ulaşıldı ve kaydedildi.');
+          }
+        }, 1000);
+
+      } catch (err) {
+        console.warn('Mikrofon erişim hatası:', err);
+        showToast('Mikrofon izni reddedildi veya kullanılamıyor. "Ses Yükle" ile dosya ekleyebilirsiniz.', 'mic-off');
+      }
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      clearInterval(recordingTimerInterval);
+      updateRecordingUI(false);
+    }
+
+    function updateRecordingUI(recording) {
+      const pulse = document.getElementById('rec-pulse-ring');
+      const iconStart = document.getElementById('icon-mic-start');
+      const iconStop = document.getElementById('icon-mic-stop');
+      const statusText = document.getElementById('rec-status-text');
+      const hintText = document.getElementById('rec-hint');
+
+      if (recording) {
+        pulse.classList.remove('hidden');
+        iconStart.classList.add('hidden');
+        iconStop.classList.remove('hidden');
+        statusText.textContent = 'Kaydediliyor...';
+        statusText.classList.add('text-rose-600', 'dark:text-rose-400');
+        hintText.textContent = 'Durdurmak için kare butonuna bas';
+      } else {
+        pulse.classList.add('hidden');
+        iconStart.classList.remove('hidden');
+        iconStop.classList.add('hidden');
+        statusText.textContent = 'Kayıt Başlat';
+        statusText.classList.remove('text-rose-600', 'dark:text-rose-400');
+        document.getElementById('rec-timer').textContent = '00:00';
+        hintText.textContent = 'Mikrofona dokun ve dersi kaydet';
+      }
+    }
+
+    function handleAudioFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !currentEditingNote) return;
+
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('Ses dosyası 4 MB\'dan küçük olmalıdır.', 'alert-circle');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentEditingNote.audios.push({
+          id: 'aud_' + Date.now(),
+          name: file.name.replace(/\.[^/.]+$/, '').substring(0, 28),
+          duration: 'Dosya',
+          dataUrl: e.target.result,
+          createdAt: Date.now()
+        });
+        persistCurrentNote(true);
+        renderEditorAttachments();
+        showToast('Ses dosyası eklendi');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeNoteAudio(audioId) {
+      if (!currentEditingNote) return;
+      currentEditingNote.audios = currentEditingNote.audios.filter(a => a.id !== audioId);
+      persistCurrentNote(true);
+      renderEditorAttachments();
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // -------------------- EDİTÖR MEDYA LİSTELERİNİ RENDER ETME --------------------
+    function renderEditorAttachments() {
+      if (!currentEditingNote) return;
+
+      // 1. Ses Kayıtları
+      const audiosContainer = document.getElementById('note-audios-list');
+      if (currentEditingNote.audios.length === 0) {
+        audiosContainer.innerHTML = '';
+      } else {
+        audiosContainer.innerHTML = currentEditingNote.audios.map(audio => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>${escapeHTML(audio.name)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-500">${escapeHTML(audio.duration)}</span>
+              </span>
+              <button type="button" onclick="removeNoteAudio('${audio.id}')" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Ses Kaydını Sil">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <audio controls src="${audio.dataUrl}" class="w-full h-8 rounded-lg"></audio>
+          </div>
+        `).join('');
+      }
+
+      // 2. Fotoğraflar
+      const imagesGrid = document.getElementById('note-images-grid');
+      if (currentEditingNote.images.length === 0) {
+        imagesGrid.innerHTML = `
+          <div class="col-span-3 py-4 text-center text-[11px] text-slate-400 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+            Tahta veya slayt fotoğrafı eklemek için Kamera veya Galeri butonunu kullan
+          </div>
+        `;
+      } else {
+        imagesGrid.innerHTML = currentEditingNote.images.map(img => `
+          <div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
+            <img
+              src="${img.dataUrl}"
+              alt="Ders Notu Fotoğrafı"
+              onclick="openLightbox('${img.dataUrl}')"
+              class="w-full h-full object-cover cursor-pointer transition group-hover:scale-105"
+            />
+            <button
+              type="button"
+              onclick="removeNoteImage('${img.id}')"
+              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-rose-600 transition"
+              title="Fotoğrafı Sil"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // -------------------- YEDEKLEME & AYARLAR (JSON EXPORT / IMPORT) --------------------
+    function openSettingsModal() {
+      calculateStorageUsage();
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function calculateStorageUsage() {
+      let totalBytes = 0;
+      for (let key in localStorage) {
+        if (localStorage.hasOwnProperty(key)) {
+          totalBytes += (localStorage[key].length + key.length) * 2;
+        }
+      }
+      const kb = (totalBytes / 1024).toFixed(1);
+      const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+      const limitMB = 5; // Standart tarayıcı localStorage sınırı ~5MB
+      const percent = Math.min(100, Math.max(4, Math.round((totalBytes / (limitMB * 1024 * 1024)) * 100)));
+
+      document.getElementById('storage-usage-text').textContent = totalBytes > 1024 * 1024 ? `${mb} MB / 5 MB` : `${kb} KB`;
+      document.getElementById('storage-usage-bar').style.width = `${percent}%`;
+    }
+
+    function exportBackupJSON() {
+      const backupData = {
+        app: 'UniNot',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        courses,
+        notes
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `UniNot_Yedek_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Yedek dosyası indirildi');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.courses) && Array.isArray(parsed.notes)) {
+            courses = parsed.courses;
+            notes = parsed.notes;
+            saveDataToStorage();
+            renderAll();
+            calculateStorageUsage();
+            closeSettingsModal();
+            showToast('Yedek başarıyla geri yüklendi!');
+          } else {
+            showToast('Geçersiz yedek dosyası formatı.', 'alert-circle');
+          }
+        } catch (err) {
+          showToast('Dosya okunamadı.', 'alert-circle');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // -------------------- YARDIMCI BİLEŞENLER (TOAST, CONFIRM, ESCAPE) --------------------
+    let toastTimeout = null;
+    function showToast(message, iconName = 'check-circle-2') {
+      const toast = document.getElementById('toast-notification');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      iconEl.setAttribute('data-lucide', iconName);
+      lucide.createIcons();
+
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeConfirmDialog();
+        onConfirm();
+      };
+      const dialog = document.getElementById('confirm-dialog');
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+    }
+
+    function closeConfirmDialog() {
+      const dialog = document.getElementById('confirm-dialog');
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+```
