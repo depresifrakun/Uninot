@@ -1,0 +1,10 @@
+{
+  "name": "ÜniNot - Üniversite Ders Notu Uygulaması",
+  "short_name": "ÜniNot",
+  "description": "Üniversite öğrencileri için sade, fotoğraf ve ses kayıtlı ders notu uygulaması.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait"
+}
