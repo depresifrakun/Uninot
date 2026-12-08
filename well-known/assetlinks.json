@@ -1,0 +1,8 @@
+{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.depresifrakun.twa",
+        "sha256_cert_fingerprints": ["3F:D7:9A:8C:BA:1F:C4:57:76:65:3D:B1:7F:C8:7E:07:12:B1:0A:DC:9D:61:58:F9:11:DC:CA:44:62:97:44:EA"]
+      }
+    }]
