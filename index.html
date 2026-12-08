@@ -506,16 +506,16 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "uninot_v2_genel";
+    const STORAGE_KEY = "uninot_v2_genel_2";
     const THEME_KEY = "uninot_v2_theme";
 
     const defaultData = {
-      courses: ["Genel", "Dersler", "Sınav Hazırlık"],
+      courses: ["Dersler", "Sınav Hazırlık"],
       notes: [
         {
           id: "sample-1",
           title: "ÜniNot'a Hoş Geldin — Hızlı Kullanım Rehberi",
-          course: "Genel",
+          course: "Dersler",
           tag: "Genel",
           status: "todo",
           content: "- Sağ alttaki + butonuyla saniyeler içinde yeni ders notu ekleyebilirsin.\n- Ders butonlarıyla filtreleme yapabilir, üstteki arama kutusundan notların içinde kelime arayabilirsin.\n- Not kartlarındaki Kopyala ve PDF / Yazdır butonlarıyla notlarını kolayca paylaşabilir veya kaydedebilirsin.\n- İstersen bu örnek notu Sil butonuyla kaldırıp kendi notlarınla başlayabilirsin.",
@@ -533,7 +533,7 @@
         if (!raw) return structuredClone(defaultData);
         const parsed = JSON.parse(raw);
         return {
-          courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : ["Genel"],
+          courses: Array.isArray(parsed.courses) ? parsed.courses : [],
           notes: Array.isArray(parsed.notes) ? parsed.notes : []
         };
       } catch {
@@ -569,6 +569,13 @@
     function renderCourseOptions(selectedCourse) {
       const select = document.getElementById("noteCourse");
       select.innerHTML = "";
+      if (!state.courses.length) {
+        const opt = document.createElement("option");
+        opt.value = "Dersler";
+        opt.textContent = "Dersler";
+        select.appendChild(opt);
+        return;
+      }
       state.courses.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c;
@@ -659,7 +666,7 @@
       document.getElementById("noteContent").value = "";
       document.getElementById("noteTag").value = "Vize";
       document.getElementById("noteStatus").value = "todo";
-      renderCourseOptions(activeCourse !== "Tümü" ? activeCourse : state.courses[0]);
+      renderCourseOptions(activeCourse !== "Tümü" ? activeCourse : (state.courses[0] || "Dersler"));
       switchTab("editor");
     }
 
@@ -740,22 +747,22 @@
 
     function renderCourses() {
       const el = document.getElementById("coursesList");
+      if (!state.courses.length) {
+        el.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Henüz ders eklenmemiş. Yukarıdan yeni ders ekleyebilirsin.</div>`;
+        return;
+      }
       el.innerHTML = state.courses
-        .map((c) => {
-          const canDelete = c !== "Genel" && state.courses.length > 1;
-          return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-              <span>${escapeHtml(c)}</span>
-              ${canDelete ? `<button class="btn btn-danger" type="button" onclick="removeCourse('${escapeHtml(c)}')">Sil</button>` : ""}
-            </div>
-          `;
-        })
+        .map((c) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span>${escapeHtml(c)}</span>
+            <button class="btn btn-danger" type="button" onclick="removeCourse('${escapeHtml(c)}')">Sil</button>
+          </div>
+        `)
         .join("");
     }
 
     window.removeCourse = function (name) {
       state.courses = state.courses.filter((c) => c !== name);
-      state.notes = state.notes.map((n) => (n.course === name ? { ...n, course: state.courses[0] || "Genel" } : n));
       if (activeCourse === name) activeCourse = "Tümü";
       saveState();
       renderChips();
@@ -829,7 +836,7 @@
             return;
           }
           state = {
-            courses: parsed.courses.length ? parsed.courses : ["Genel"],
+            courses: parsed.courses,
             notes: parsed.notes
           };
           saveState();
