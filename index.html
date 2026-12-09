@@ -50,11 +50,10 @@
       display: none !important;
     }
 
-    /* ANA EKRAN */
     .main-shell {
       max-width: 780px;
       margin: 0 auto;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 98px;
     }
 
     header {
@@ -96,7 +95,7 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.95rem;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
     }
 
@@ -104,16 +103,16 @@
       border-color: var(--primary);
     }
 
-    .chips {
+    .filter-row {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
 
-    .chips::-webkit-scrollbar {
+    .filter-row::-webkit-scrollbar {
       display: none;
     }
 
@@ -143,8 +142,8 @@
       margin-bottom: 12px;
     }
 
-    .note-card-clickable {
-      cursor: pointer;
+    .card.pinned {
+      border-color: var(--primary);
     }
 
     .note-top {
@@ -166,6 +165,7 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 10px;
+      align-items: center;
     }
 
     .badge {
@@ -177,19 +177,38 @@
       color: var(--text);
     }
 
-    .badge.tag {
+    .badge.course {
       background: rgba(99, 102, 241, 0.18);
       color: #818cf8;
     }
 
-    .badge.done {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
+    .badge.week {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
     }
 
-    .badge.todo {
-      background: rgba(245, 158, 11, 0.18);
+    .badge.pin {
+      background: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+    }
+
+    .status-pill {
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .status-pill.todo {
+      background: rgba(245, 158, 11, 0.2);
       color: #fbbf24;
+    }
+
+    .status-pill.done {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
     }
 
     .note-body {
@@ -336,7 +355,7 @@
       font-size: 0.9rem;
     }
 
-    /* AYRI TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI */
+    /* TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI */
     .editor-screen {
       position: fixed;
       inset: 0;
@@ -361,25 +380,44 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 700;
       padding: 6px 8px;
       margin: 0;
     }
 
-    .editor-meta-strip {
+    .editor-meta-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 6px;
       padding: 8px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
+      align-items: center;
     }
 
-    .editor-meta-strip select {
+    .editor-meta-grid select {
       padding: 7px 8px;
       font-size: 0.8rem;
       border-radius: 9px;
+    }
+
+    .pin-toggle {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pin-toggle.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--primary);
+      color: #a5b4fc;
     }
 
     .editor-scroll {
@@ -390,7 +428,7 @@
 
     .fullpage-textarea {
       width: 100%;
-      min-height: 56vh;
+      min-height: 52vh;
       background: transparent;
       border: none;
       color: var(--text);
@@ -401,8 +439,14 @@
       outline: none;
     }
 
+    .editor-footer-info {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
     .media-draft-card {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 10px;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -412,12 +456,16 @@
     .editor-bottom-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
       padding: 8px 10px;
       border-top: 1px solid var(--border);
       background: var(--surface);
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .editor-bottom-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .tool-btn {
@@ -426,7 +474,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -472,8 +520,9 @@
 
     <!-- SEKME 1: NOTLAR -->
     <section id="tab-notes">
-      <input class="search-box" id="searchInput" type="search" placeholder="Not başlığı, ders veya içerik ara..." />
-      <div class="chips" id="courseChips"></div>
+      <input class="search-box" id="searchInput" type="search" placeholder="Başlık, ders, hafta veya içerik ara..." />
+      <div class="filter-row" id="courseChips"></div>
+      <div class="filter-row" id="weekChips"></div>
       <div id="notesList"></div>
       <div class="ad-box">
         Reklam Alanı (Not yazma ekranında kapalıdır — AdMob/Web entegrasyonu için hazır)
@@ -539,7 +588,7 @@
     <button class="nav-btn" data-tab="backup" type="button">Yedek</button>
   </nav>
 
-  <!-- AYRI TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI -->
+  <!-- TAM EKRAN NOT YAZMA / DÜZENLEME SAYFASI -->
   <div class="editor-screen hidden" id="editorScreen">
     <div class="editor-topbar">
       <button class="icon-btn" id="backFromEditorBtn" type="button">← Geri</button>
@@ -547,22 +596,36 @@
       <button class="btn btn-primary" id="saveNoteBtn" type="button">Kaydet</button>
     </div>
 
-    <div class="editor-meta-strip">
+    <div class="editor-meta-grid">
       <select id="editorCourse" title="Ders"></select>
-      <select id="editorTag" title="Etiket">
-        <option value="Vize">Vize</option>
-        <option value="Final">Final</option>
-        <option value="Kritik">Kritik</option>
-        <option value="Genel">Genel</option>
+      <select id="editorWeek" title="Hafta">
+        <option value="1. Hafta">1. Hafta</option>
+        <option value="2. Hafta">2. Hafta</option>
+        <option value="3. Hafta">3. Hafta</option>
+        <option value="4. Hafta">4. Hafta</option>
+        <option value="5. Hafta">5. Hafta</option>
+        <option value="6. Hafta">6. Hafta</option>
+        <option value="7. Hafta">7. Hafta</option>
+        <option value="Vize Dönemi">Vize Dönemi</option>
+        <option value="8. Hafta">8. Hafta</option>
+        <option value="9. Hafta">9. Hafta</option>
+        <option value="10. Hafta">10. Hafta</option>
+        <option value="11. Hafta">11. Hafta</option>
+        <option value="12. Hafta">12. Hafta</option>
+        <option value="13. Hafta">13. Hafta</option>
+        <option value="14. Hafta">14. Hafta</option>
+        <option value="Final Dönemi">Final Dönemi</option>
       </select>
       <select id="editorStatus" title="Çalışma Durumu">
         <option value="todo">Tekrar Gerekli</option>
         <option value="done">Çalışıldı</option>
       </select>
+      <button class="pin-toggle" id="pinToggleBtn" type="button" title="Sabitle">Sabitle</button>
     </div>
 
     <div class="editor-scroll">
       <textarea class="fullpage-textarea" id="editorBody" placeholder="Notunu yazmaya başla..."></textarea>
+      <div class="editor-footer-info" id="editorCounts">0 kelime • 0 karakter</div>
 
       <div class="media-draft-card hidden" id="draftImageCard">
         <img id="draftImagePreview" class="note-media-img" alt="Eklenen görsel" />
@@ -570,21 +633,26 @@
       </div>
 
       <div class="media-draft-card hidden" id="draftAudioCard">
-        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Eklenen Ses Kaydı</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Eklenen Ses</div>
         <audio id="draftAudioPreview" class="note-audio" controls></audio>
-        <button class="btn btn-danger" type="button" id="deleteDraftAudioBtn">Ses Kaydını Sil</button>
+        <button class="btn btn-danger" type="button" id="deleteDraftAudioBtn">Sesi Sil</button>
       </div>
     </div>
 
     <div class="editor-bottom-bar">
       <button class="tool-btn" type="button" data-insert="☐ ">Kutucuk</button>
       <button class="tool-btn" type="button" data-insert="• ">Madde</button>
-      <button class="tool-btn" type="button" data-insert="# ">Başlık</button>
+      <button class="tool-btn" type="button" data-insert="### ">Alt Başlık</button>
+      <button class="tool-btn" type="button" data-insert="⚡ Kritik: ">Kritik</button>
       <label class="tool-btn" style="margin:0;">
         Görsel
         <input id="editorImageInput" type="file" accept="image/*" class="hidden" />
       </label>
-      <button class="tool-btn" type="button" id="recordAudioBtn">Ses Kaydı</button>
+      <label class="tool-btn" style="margin:0;">
+        Ses Yükle
+        <input id="editorAudioFileInput" type="file" accept="audio/*" class="hidden" />
+      </label>
+      <button class="tool-btn" type="button" id="recordAudioBtn">Mikrofon</button>
     </div>
   </div>
 
@@ -592,19 +660,20 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "uninot_v3_fullpage";
-    const THEME_KEY = "uninot_v3_theme";
+    const STORAGE_KEY = "uninot_v4_clean";
+    const THEME_KEY = "uninot_v4_theme";
 
     const defaultData = {
-      courses: ["Dersler", "Sınav Hazırlık"],
+      courses: ["Dersler"],
       notes: [
         {
           id: "sample-1",
-          title: "ÜniNot'a Hoş Geldin",
+          title: "ÜniNot Kullanım Özeti",
           course: "Dersler",
-          tag: "Genel",
+          week: "1. Hafta",
           status: "todo",
-          content: "☐ Sağ alttaki + butonuyla tam ekran not sayfasını açabilirsin.\n• Notlara görsel ve ses kaydı ekleyebilirsin.\n• Kayıtlı nota dokunarak düzenleme ekranında açabilirsin.",
+          pinned: true,
+          content: "### Hızlı İpuçları\n☐ Not kartındaki 'Tekrar Gerekli / Çalışıldı' butonuna basarak notu açmadan durum değiştirebilirsin.\n• Ders ve hafta seçerek notlarını düzenli tutabilirsin.\n⚡ Kritik: Ses dosyası yükleyebilir, mikrofonla ses kaydedebilir veya görsel ekleyebilirsin.",
           image: "",
           audio: "",
           updatedAt: new Date().toLocaleDateString("tr-TR")
@@ -614,8 +683,10 @@
 
     let state = loadState();
     let activeCourse = "Tümü";
+    let activeWeek = "Tümü";
     let draftImage = "";
     let draftAudio = "";
+    let draftPinned = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
@@ -639,7 +710,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateBackupStats();
       } catch {
-        showToast("Depolama alanı doldu");
+        showToast("Depolama alanı doldu — büyük dosya/görsel azalt");
       }
     }
 
@@ -684,8 +755,8 @@
     }
 
     function renderChips() {
-      const wrap = document.getElementById("courseChips");
-      wrap.innerHTML = "";
+      const courseWrap = document.getElementById("courseChips");
+      courseWrap.innerHTML = "";
       ["Tümü", ...state.courses].forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -696,24 +767,56 @@
           renderChips();
           renderNotes();
         };
-        wrap.appendChild(btn);
+        courseWrap.appendChild(btn);
+      });
+
+      const weekWrap = document.getElementById("weekChips");
+      const usedWeeks = Array.from(new Set(state.notes.map((n) => n.week).filter(Boolean)));
+      const weekOptions = ["Tümü", ...usedWeeks];
+      weekWrap.innerHTML = "";
+      weekOptions.forEach((w) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeWeek === w ? " active" : "");
+        btn.textContent = w === "Tümü" ? "Tüm Haftalar" : w;
+        btn.onclick = () => {
+          activeWeek = w;
+          renderChips();
+          renderNotes();
+        };
+        weekWrap.appendChild(btn);
       });
     }
+
+    window.toggleNoteStatusQuick = function (id, ev) {
+      if (ev) ev.stopPropagation();
+      state.notes = state.notes.map((n) => {
+        if (n.id !== id) return n;
+        const nextStatus = n.status === "done" ? "todo" : "done";
+        showToast(nextStatus === "done" ? "Çalışıldı olarak işaretlendi" : "Tekrar Gerekli olarak işaretlendi");
+        return { ...n, status: nextStatus };
+      });
+      saveState();
+      renderNotes();
+    };
 
     function renderNotes() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const listEl = document.getElementById("notesList");
 
-      const filtered = state.notes.filter((n) => {
-        const courseOk = activeCourse === "Tümü" || n.course === activeCourse;
-        const textOk =
-          !q ||
-          n.title.toLowerCase().includes(q) ||
-          n.content.toLowerCase().includes(q) ||
-          n.course.toLowerCase().includes(q) ||
-          (n.tag || "").toLowerCase().includes(q);
-        return courseOk && textOk;
-      });
+      const filtered = state.notes
+        .filter((n) => {
+          const courseOk = activeCourse === "Tümü" || n.course === activeCourse;
+          const weekOk = activeWeek === "Tümü" || n.week === activeWeek;
+          const textOk =
+            !q ||
+            n.title.toLowerCase().includes(q) ||
+            n.content.toLowerCase().includes(q) ||
+            n.course.toLowerCase().includes(q) ||
+            (n.week || "").toLowerCase().includes(q);
+          return courseOk && weekOk && textOk;
+        })
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
       if (!filtered.length) {
         listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Henüz not yok. Sağ alttaki <b>+</b> butonuyla yeni not yazabilirsin.</div>`;
@@ -722,22 +825,26 @@
 
       listEl.innerHTML = filtered
         .map((n) => {
-          const statusText = n.status === "done" ? "Çalışıldı" : "Tekrar Gerekli";
-          const statusCls = n.status === "done" ? "done" : "todo";
+          const isDone = n.status === "done";
+          const statusText = isDone ? "Çalışıldı" : "Tekrar Gerekli";
+          const statusCls = isDone ? "done" : "todo";
+          const pinBadge = n.pinned ? `<span class="badge pin">Sabit</span>` : "";
+          const weekBadge = n.week ? `<span class="badge week">${escapeHtml(n.week)}</span>` : "";
           const imgHtml = n.image ? `<img class="note-media-img" src="${n.image}" alt="${escapeHtml(n.title)}" />` : "";
           const audioHtml = n.audio ? `<audio class="note-audio" controls src="${n.audio}"></audio>` : "";
 
           return `
-            <article class="card">
-              <div class="note-card-clickable" onclick="openEditor('${n.id}')">
+            <article class="card ${n.pinned ? "pinned" : ""}">
+              <div onclick="openEditor('${n.id}')" style="cursor:pointer;">
                 <div class="note-top">
                   <h3 class="note-title">${escapeHtml(n.title)}</h3>
                   <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(n.updatedAt || "")}</span>
                 </div>
                 <div class="badges">
-                  <span class="badge">${escapeHtml(n.course)}</span>
-                  <span class="badge tag">${escapeHtml(n.tag || "Genel")}</span>
-                  <span class="badge ${statusCls}">${statusText}</span>
+                  ${pinBadge}
+                  <span class="badge course">${escapeHtml(n.course)}</span>
+                  ${weekBadge}
+                  <button class="status-pill ${statusCls}" type="button" onclick="toggleNoteStatusQuick('${n.id}', event)" title="Durumu değiştirmek için dokun">${statusText}</button>
                 </div>
                 <div class="note-body">${escapeHtml(n.content)}</div>
               </div>
@@ -746,12 +853,25 @@
               <div class="note-actions">
                 <button class="btn" type="button" onclick="openEditor('${n.id}')">Düzenle</button>
                 <button class="btn" type="button" onclick="copyNote('${n.id}')">Kopyala</button>
+                <button class="btn" type="button" onclick="printNote('${n.id}')">PDF / Yazdır</button>
                 <button class="btn btn-danger" type="button" onclick="deleteNote('${n.id}')">Sil</button>
               </div>
             </article>
           `;
         })
         .join("");
+    }
+
+    function updateCounts() {
+      const txt = document.getElementById("editorBody").value || "";
+      const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+      document.getElementById("editorCounts").textContent = `${words} kelime • ${txt.length} karakter`;
+    }
+
+    function syncPinButton() {
+      const btn = document.getElementById("pinToggleBtn");
+      btn.classList.toggle("active", draftPinned);
+      btn.textContent = draftPinned ? "Sabitlendi" : "Sabitle";
     }
 
     function syncDraftMediaUI() {
@@ -785,22 +905,26 @@
         document.getElementById("editingNoteId").value = note.id;
         document.getElementById("editorTitle").value = note.title;
         document.getElementById("editorBody").value = note.content;
-        document.getElementById("editorTag").value = note.tag || "Genel";
+        document.getElementById("editorWeek").value = note.week || "1. Hafta";
         document.getElementById("editorStatus").value = note.status || "todo";
         renderCourseSelect(note.course);
         draftImage = note.image || "";
         draftAudio = note.audio || "";
+        draftPinned = Boolean(note.pinned);
       } else {
         document.getElementById("editingNoteId").value = "";
         document.getElementById("editorTitle").value = "";
         document.getElementById("editorBody").value = "";
-        document.getElementById("editorTag").value = "Genel";
+        document.getElementById("editorWeek").value = activeWeek !== "Tümü" ? activeWeek : "1. Hafta";
         document.getElementById("editorStatus").value = "todo";
         renderCourseSelect(activeCourse !== "Tümü" ? activeCourse : (state.courses[0] || "Dersler"));
         draftImage = "";
         draftAudio = "";
+        draftPinned = false;
       }
+      syncPinButton();
       syncDraftMediaUI();
+      updateCounts();
       screen.classList.remove("hidden");
       document.getElementById("editorBody").focus();
     };
@@ -810,6 +934,12 @@
       document.getElementById("editorScreen").classList.add("hidden");
     }
 
+    document.getElementById("pinToggleBtn").onclick = () => {
+      draftPinned = !draftPinned;
+      syncPinButton();
+    };
+
+    document.getElementById("editorBody").addEventListener("input", updateCounts);
     document.getElementById("backFromEditorBtn").onclick = closeEditor;
     document.getElementById("fabNewNote").onclick = () => openEditor("");
 
@@ -819,7 +949,7 @@
       const rawTitle = document.getElementById("editorTitle").value.trim();
       const content = document.getElementById("editorBody").value.trim();
       const course = document.getElementById("editorCourse").value || "Dersler";
-      const tag = document.getElementById("editorTag").value;
+      const week = document.getElementById("editorWeek").value;
       const status = document.getElementById("editorStatus").value;
 
       if (!content && !draftImage && !draftAudio) {
@@ -827,13 +957,14 @@
         return;
       }
 
-      const title = rawTitle || (content ? content.split("\n")[0].slice(0, 42) : "Sesli / Görselli Not");
+      const title = rawTitle || (content ? content.split("\n")[0].replace(/^[#•☐⚡\s]+/, "").slice(0, 44) || "Not" : "Sesli / Görselli Not");
       const item = {
         id: editId || "note-" + Date.now(),
         title,
         course,
-        tag,
+        week,
         status,
+        pinned: draftPinned,
         content,
         image: draftImage || "",
         audio: draftAudio || "",
@@ -850,10 +981,10 @@
 
       if (!state.courses.includes(course)) {
         state.courses.push(course);
-        renderChips();
       }
 
       saveState();
+      renderChips();
       renderNotes();
       closeEditor();
     };
@@ -864,9 +995,12 @@
         const ins = btn.dataset.insert;
         const start = ta.selectionStart ?? ta.value.length;
         const end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end);
+        const needsNewLine = start > 0 && ta.value[start - 1] !== "\n" ? "\n" : "";
+        const finalIns = needsNewLine + ins;
+        ta.value = ta.value.slice(0, start) + finalIns + ta.value.slice(end);
         ta.focus();
-        ta.selectionStart = ta.selectionEnd = start + ins.length;
+        ta.selectionStart = ta.selectionEnd = start + finalIns.length;
+        updateCounts();
       };
     });
 
@@ -909,16 +1043,35 @@
       e.target.value = "";
     });
 
+    document.getElementById("editorAudioFileInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.size > 6 * 1024 * 1024) {
+        showToast("Ses dosyası çok büyük (6 MB altı seç)");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftAudio = String(reader.result || "");
+        syncDraftMediaUI();
+        showToast("Ses dosyası eklendi");
+      };
+      reader.onerror = () => showToast("Ses dosyası okunamadı");
+      reader.readAsDataURL(f);
+      e.target.value = "";
+    });
+
     document.getElementById("deleteDraftImageBtn").onclick = () => {
       draftImage = "";
       syncDraftMediaUI();
-      showToast("Görsel kaldırıldı");
+      showToast("Görsel silindi");
     };
 
     document.getElementById("deleteDraftAudioBtn").onclick = () => {
       draftAudio = "";
       syncDraftMediaUI();
-      showToast("Ses kaydı kaldırıldı");
+      showToast("Ses silindi");
     };
 
     function stopActiveRecordingIfAny() {
@@ -930,14 +1083,14 @@
       isRecording = false;
       const btn = document.getElementById("recordAudioBtn");
       btn.classList.remove("recording");
-      btn.textContent = "Ses Kaydı";
+      btn.textContent = "Mikrofon";
     }
 
     document.getElementById("recordAudioBtn").onclick = async () => {
       const btn = document.getElementById("recordAudioBtn");
       if (!isRecording) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("Bu cihazda ses kaydı desteklenmiyor");
+          showToast("Mikrofon kaydı desteklenmiyor");
           return;
         }
         try {
@@ -974,16 +1127,35 @@
     window.copyNote = function (id) {
       const note = state.notes.find((x) => x.id === id);
       if (!note) return;
-      const txt = `${note.title}\n\n${note.content}`;
+      const txt = `${note.title} (${note.course}${note.week ? " - " + note.week : ""})\n\n${note.content}`;
       navigator.clipboard?.writeText(txt).then(
         () => showToast("Kopyalandı"),
         () => showToast("Kopyalama başarısız")
       );
     };
 
+    window.printNote = function (id) {
+      const note = state.notes.find((x) => x.id === id);
+      if (!note) return;
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast("Açılır pencere engellendi");
+        return;
+      }
+      const imgTag = note.image ? `<img src="${note.image}" style="max-width:100%;max-height:360px;margin:12px 0;" />` : "";
+      win.document.write(`
+        <html><head><title>${escapeHtml(note.title)}</title>
+        <style>body{font-family:sans-serif;padding:24px;line-height:1.5;}pre{white-space:pre-wrap;font-family:inherit;}</style>
+        </head><body><h2>${escapeHtml(note.title)}</h2><p><b>Ders:</b> ${escapeHtml(note.course)} | <b>Hafta:</b> ${escapeHtml(note.week || "-")}</p><hr>${imgTag}<pre>${escapeHtml(note.content)}</pre></body></html>
+      `);
+      win.document.close();
+      win.print();
+    };
+
     window.deleteNote = function (id) {
       state.notes = state.notes.filter((x) => x.id !== id);
       saveState();
+      renderChips();
       renderNotes();
       showToast("Not silindi");
     };
